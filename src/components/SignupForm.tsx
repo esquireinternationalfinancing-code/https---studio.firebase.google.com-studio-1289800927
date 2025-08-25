@@ -114,11 +114,11 @@ export function SignupForm({ language }: { language: 'en' | 'jp' }) {
               </button>
             </div>
             <div className="space-y-2">
+              <Label htmlFor="verification-code" className="text-sm font-medium text-muted-foreground">
+                {t.verificationCodeLabel}
+              </Label>
               <Card className="mb-2 bg-card/60 backdrop-blur-sm">
-                <CardHeader className="p-2 pb-0">
-                  <Label className="text-sm font-medium text-muted-foreground">{t.verificationCodeLabel}</Label>
-                </CardHeader>
-                <CardContent className="p-2 pt-1">
+                <CardContent className="p-2 pt-2">
                   <p className="text-center text-xl font-bold tracking-widest text-foreground">
                     {verificationCode}
                   </p>
