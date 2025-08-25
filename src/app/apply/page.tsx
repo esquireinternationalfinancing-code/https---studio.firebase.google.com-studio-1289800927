@@ -23,7 +23,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { useToast } from '@/hooks/use-toast';
-import { ArrowLeft, User, FileText, Banknote, Edit, Upload, X } from 'lucide-react';
+import { ArrowLeft, User, FileText, Banknote, Edit, Upload, X, CheckCircle } from 'lucide-react';
 
 const translations = {
     en: {
@@ -310,7 +310,7 @@ function ApplyContent() {
     const [accountNumber, setAccountNumber] = useState('');
     const [signatureData, setSignatureData] = useState<string | null>(null);
 
-    const [identityData, setIdentityData] = useState({
+    const [identityData, setIdentityData] = useState<{idFront: string | null, idBack: string | null, selfieId: string | null}>({
         idFront: null,
         idBack: null,
         selfieId: null,
@@ -320,6 +320,31 @@ function ApplyContent() {
     const [isBasicInfoOpen, setIsBasicInfoOpen] = useState(false);
     const [isBankInfoOpen, setIsBankInfoOpen] = useState(false);
     const [isSignatureOpen, setIsSignatureOpen] = useState(false);
+    
+    const [isIdentityComplete, setIsIdentityComplete] = useState(false);
+    const [isBasicInfoComplete, setIsBasicInfoComplete] = useState(false);
+    const [isBankInfoComplete, setIsBankInfoComplete] = useState(false);
+    const [isSignatureComplete, setIsSignatureComplete] = useState(false);
+
+    useEffect(() => {
+        const isComplete = !!(fullName && idNumber && identityData.idFront && identityData.idBack && identityData.selfieId);
+        setIsIdentityComplete(isComplete);
+    }, [fullName, idNumber, identityData]);
+
+    useEffect(() => {
+        const isComplete = !!(company && position && phoneNumber && monthlyIncome && monthlyExpense && address && email && otherContactName && otherContactPhone && relationship);
+        setIsBasicInfoComplete(isComplete);
+    }, [company, position, phoneNumber, monthlyIncome, monthlyExpense, address, email, otherContactName, otherContactPhone, relationship]);
+
+    useEffect(() => {
+        const isComplete = !!(bankName && accountNumber);
+        setIsBankInfoComplete(isComplete);
+    }, [bankName, accountNumber]);
+
+    useEffect(() => {
+        const isComplete = !!(signatureData && !signatureData.endsWith("AAAAAAAAAAAAAAAAAAAA"));
+        setIsSignatureComplete(isComplete);
+    }, [signatureData]);
 
     const handleImageUpload = (id: string, src: string | null) => {
         setIdentityData(prev => ({ ...prev, [id]: src }));
@@ -443,7 +468,10 @@ function ApplyContent() {
                                     <div className="flex items-center">
                                       <FileText className="mr-4 text-blue-600" /> {t.identity}
                                     </div>
-                                     {isIdentityOpen && <X size={20}/>}
+                                    <div className="flex items-center gap-2">
+                                        {isIdentityComplete && <CheckCircle className="text-green-500" />}
+                                        {isIdentityOpen && <X size={20}/>}
+                                    </div>
                                 </Button>
                             </CollapsibleTrigger>
                             <CollapsibleContent>
@@ -476,7 +504,10 @@ function ApplyContent() {
                                     <div className="flex items-center">
                                       <User className="mr-4 text-blue-600" /> {t.basicInfo}
                                     </div>
-                                     {isBasicInfoOpen && <X size={20}/>}
+                                    <div className="flex items-center gap-2">
+                                        {isBasicInfoComplete && <CheckCircle className="text-green-500" />}
+                                        {isBasicInfoOpen && <X size={20}/>}
+                                    </div>
                                 </Button>
                             </CollapsibleTrigger>
                             <CollapsibleContent>
@@ -550,7 +581,10 @@ function ApplyContent() {
                                     <div className="flex items-center">
                                       <Banknote className="mr-4 text-blue-600" /> {t.bankInfo}
                                     </div>
-                                    {isBankInfoOpen && <X size={20}/>}
+                                    <div className="flex items-center gap-2">
+                                        {isBankInfoComplete && <CheckCircle className="text-green-500" />}
+                                        {isBankInfoOpen && <X size={20}/>}
+                                    </div>
                                 </Button>
                             </CollapsibleTrigger>
                             <CollapsibleContent>
@@ -576,7 +610,10 @@ function ApplyContent() {
                                     <div className="flex items-center">
                                       <Edit className="mr-4 text-blue-600" /> {t.signature}
                                     </div>
-                                     {isSignatureOpen && <X size={20}/>}
+                                    <div className="flex items-center gap-2">
+                                      {isSignatureComplete && <CheckCircle className="text-green-500" />}
+                                      {isSignatureOpen && <X size={20}/>}
+                                    </div>
                                 </Button>
                             </CollapsibleTrigger>
                             <CollapsibleContent>
