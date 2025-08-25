@@ -128,3 +128,11 @@ export function LoginForm({ language }: { language: 'en' | 'jp' }) {
     </div>
   );
 }
+
+export default function DashboardPage() {
+    return (
+        <div className="flex min-h-screen flex-col items-center justify-center p-4">
+            <LoginForm language="en" />
+        </div>
+    )
+}
