@@ -22,6 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { useToast } from '@/hooks/use-toast';
 import { ArrowLeft, User, FileText, Banknote, Edit, Upload, X } from 'lucide-react';
 
 const translations = {
@@ -65,6 +66,30 @@ const translations = {
         bankWalletName: 'Bank/Wallet Name',
         accountNumber: 'Account Number',
         clearSignature: 'Clear Signature',
+        validation: {
+            title: 'Incomplete Form',
+            allFields: 'Please fill out all required fields, upload all documents, and provide a signature.',
+            fullName: 'Full Name is required.',
+            idNumber: 'ID Number is required.',
+            idFront: 'ID (Front) photo is required.',
+            idBack: 'ID (Back) photo is required.',
+            selfieId: 'Selfie + ID photo is required.',
+            company: 'Company/Business is required.',
+            position: 'Position is required.',
+            phoneNumber: 'Phone Number is required.',
+            monthlyIncome: 'Monthly Income is required.',
+            monthlyExpense: 'Monthly Expense is required.',
+            address: 'Address is required.',
+            emailAddress: 'Email Address is required.',
+            emailInvalid: 'Please enter a valid email address.',
+            otherContactName: 'Other Contact Name is required.',
+            otherContactPhone: 'Other Contact Phone Number is required.',
+            relationship: 'Relationship to You is required.',
+            bankWalletName: 'Bank/Wallet Name is required.',
+            accountNumber: 'Account Number is required.',
+            signature: 'Signature is required.',
+            noSymbols: "field cannot contain symbols.",
+        },
     },
     jp: {
         step: 'ステップ2/2 - 情報を入力してください',
@@ -106,12 +131,35 @@ const translations = {
         bankWalletName: '銀行/ウォレット名',
         accountNumber: '口座番号',
         clearSignature: '署名をクリア',
+         validation: {
+            title: 'フォームが不完全です',
+            allFields: 'すべての必須フィールドに入力し、すべてのドキュメントをアップロードし、署名を提供してください。',
+            fullName: '氏名は必須です。',
+            idNumber: 'ID番号は必須です。',
+            idFront: 'ID（表）の写真は必須です。',
+            idBack: 'ID（裏）の写真は必須です。',
+            selfieId: 'セルフィー+ IDの写真は必須です。',
+            company: '会社/事業は必須です。',
+            position: '役職は必須です。',
+            phoneNumber: '電話番号は必須です。',
+            monthlyIncome: '月収は必須です。',
+            monthlyExpense: '月間経費は必須です。',
+            address: '住所は必須です。',
+            emailAddress: 'メールアドレスは必須です。',
+            emailInvalid: '有効なメールアドレスを入力してください。',
+            otherContactName: 'その他の連絡先の名前は必須です。',
+            otherContactPhone: 'その他の連絡先の電話番号は必須です。',
+            relationship: 'あなたとの関係は必須です。',
+            bankWalletName: '銀行/ウォレット名は必須です。',
+            accountNumber: '口座番号は必須です。',
+            signature: '署名は必須です。',
+            noSymbols: "フィールドに記号を含めることはできません。",
+        },
     },
 };
 
-const ImageUploader = ({ label, id, language, onImageUpload }: { label: string; id: string; language: 'en' | 'jp'; onImageUpload: (id: string, src: string | null) => void }) => {
+const ImageUploader = ({ label, id, language, onImageUpload, imagePreview }: { label: string; id: string; language: 'en' | 'jp'; onImageUpload: (id: string, src: string | null) => void; imagePreview: string | null; }) => {
     const t = translations[language];
-    const [imagePreview, setImagePreview] = useState<string | null>(null);
     const inputRef = useRef<HTMLInputElement>(null);
 
     const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -120,7 +168,6 @@ const ImageUploader = ({ label, id, language, onImageUpload }: { label: string; 
             const reader = new FileReader();
             reader.onloadend = () => {
                 const result = reader.result as string;
-                setImagePreview(result);
                 onImageUpload(id, result);
             };
             reader.readAsDataURL(file);
@@ -161,7 +208,7 @@ const ImageUploader = ({ label, id, language, onImageUpload }: { label: string; 
 };
 
 
-function SignatureCanvas({ language }: { language: 'en' | 'jp' }) {
+function SignatureCanvas({ language, onSignatureChange, signatureData }: { language: 'en' | 'jp'; onSignatureChange: (data: string | null) => void; signatureData: string | null }) {
     const t = translations[language];
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const [isDrawing, setIsDrawing] = useState(false);
@@ -196,9 +243,10 @@ function SignatureCanvas({ language }: { language: 'en' | 'jp' }) {
 
     const stopDrawing = () => {
         const ctx = canvasRef.current?.getContext('2d');
-        if (!ctx) return;
+        if (!ctx || !canvasRef.current) return;
         ctx.closePath();
         setIsDrawing(false);
+        onSignatureChange(canvasRef.current.toDataURL());
     };
     
     const clearSignature = () => {
@@ -207,6 +255,7 @@ function SignatureCanvas({ language }: { language: 'en' | 'jp' }) {
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
         ctx.clearRect(0, 0, canvas.width, canvas.height);
+        onSignatureChange(null);
     };
 
     useEffect(() => {
@@ -242,16 +291,35 @@ function ApplyContent() {
     const searchParams = useSearchParams();
     const router = useRouter();
     const [language, setLanguage] = useState<'en' | 'jp'>('en');
+    const { toast } = useToast();
+    
+    // State for all form fields
+    const [fullName, setFullName] = useState('');
+    const [idNumber, setIdNumber] = useState('');
+    const [company, setCompany] = useState('');
+    const [position, setPosition] = useState('');
+    const [phoneNumber, setPhoneNumber] = useState('');
+    const [monthlyIncome, setMonthlyIncome] = useState('');
+    const [monthlyExpense, setMonthlyExpense] = useState('');
+    const [address, setAddress] = useState('');
+    const [email, setEmail] = useState('');
+    const [otherContactName, setOtherContactName] = useState('');
+    const [otherContactPhone, setOtherContactPhone] = useState('');
+    const [relationship, setRelationship] = useState('');
+    const [bankName, setBankName] = useState('');
+    const [accountNumber, setAccountNumber] = useState('');
+    const [signatureData, setSignatureData] = useState<string | null>(null);
+
     const [identityData, setIdentityData] = useState({
         idFront: null,
         idBack: null,
         selfieId: null,
     });
+    
     const [isIdentityOpen, setIsIdentityOpen] = useState(false);
     const [isBasicInfoOpen, setIsBasicInfoOpen] = useState(false);
     const [isBankInfoOpen, setIsBankInfoOpen] = useState(false);
     const [isSignatureOpen, setIsSignatureOpen] = useState(false);
-
 
     const handleImageUpload = (id: string, src: string | null) => {
         setIdentityData(prev => ({ ...prev, [id]: src }));
@@ -261,6 +329,74 @@ function ApplyContent() {
     const loanPeriod = searchParams.get('period') || '0';
     const monthlyPayment = searchParams.get('payment') || '0';
     const t = translations[language];
+
+    const handleSanitizedInputChange = (setter: React.Dispatch<React.SetStateAction<string>>, allowSpaces = true) => (e: React.ChangeEvent<HTMLInputElement>) => {
+        const regex = allowSpaces ? /^[a-zA-Z0-9\s]*$/ : /^[a-zA-Z0-9]*$/;
+        if (regex.test(e.target.value)) {
+            setter(e.target.value);
+        }
+    };
+    
+    const handleNumericInputChange = (setter: React.Dispatch<React.SetStateAction<string>>) => (e: React.ChangeEvent<HTMLInputElement>) => {
+        const regex = /^[0-9]*$/;
+        if (regex.test(e.target.value)) {
+            setter(e.target.value);
+        }
+    };
+
+     const handlePhoneInputChange = (setter: React.Dispatch<React.SetStateAction<string>>) => (e: React.ChangeEvent<HTMLInputElement>) => {
+        const regex = /^[\d\s()+-]*$/;
+        if (regex.test(e.target.value)) {
+            setter(e.target.value);
+        }
+    };
+
+    const validateForm = () => {
+        const { validation } = t;
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        const checks = [
+            { check: !fullName, msg: validation.fullName },
+            { check: !idNumber, msg: validation.idNumber },
+            { check: !identityData.idFront, msg: validation.idFront },
+            { check: !identityData.idBack, msg: validation.idBack },
+            { check: !identityData.selfieId, msg: validation.selfieId },
+            { check: !company, msg: validation.company },
+            { check: !position, msg: validation.position },
+            { check: !phoneNumber, msg: validation.phoneNumber },
+            { check: !monthlyIncome, msg: validation.monthlyIncome },
+            { check: !monthlyExpense, msg: validation.monthlyExpense },
+            { check: !address, msg: validation.address },
+            { check: !email, msg: validation.emailAddress },
+            { check: email && !emailRegex.test(email), msg: validation.emailInvalid },
+            { check: !otherContactName, msg: validation.otherContactName },
+            { check: !otherContactPhone, msg: validation.otherContactPhone },
+            { check: !relationship, msg: validation.relationship },
+            { check: !bankName, msg: validation.bankWalletName },
+            { check: !accountNumber, msg: validation.accountNumber },
+            { check: !signatureData || signatureData.endsWith("AAAAAAAAAAAAAAAAAAAA"), msg: validation.signature },
+        ];
+
+        for (const { check, msg } of checks) {
+            if (check) {
+                toast({
+                    title: validation.title,
+                    description: msg,
+                    variant: 'destructive',
+                });
+                return false;
+            }
+        }
+        return true;
+    };
+    
+    const handleSubmit = () => {
+        if (validateForm()) {
+            // Proceed with submission
+            console.log("Form is valid. Submitting...");
+            // You can add your submission logic here.
+        }
+    };
 
     return (
         <div className="flex flex-col min-h-screen bg-gray-100">
@@ -315,50 +451,18 @@ function ApplyContent() {
                                     <CardContent className="p-4 space-y-4">
                                          <div>
                                             <Label htmlFor="fullname">{t.fullName}</Label>
-                                            <Input id="fullname" className="mt-1" />
+                                            <Input id="fullname" value={fullName} onChange={handleSanitizedInputChange(setFullName)} className="mt-1" />
                                         </div>
                                         <div>
                                             <Label htmlFor="idnumber">{t.idNumber}</Label>
-                                            <Input id="idnumber" className="mt-1" />
+                                            <Input id="idnumber" value={idNumber} onChange={handleSanitizedInputChange(setIdNumber, false)} className="mt-1" />
                                         </div>
                                         <div className="flex justify-around mt-4">
-                                            <ImageUploader id="idFront" label={t.idFront} language={language} onImageUpload={handleImageUpload} />
-                                            <ImageUploader id="idBack" label={t.idBack} language={language} onImageUpload={handleImageUpload} />
+                                            <ImageUploader id="idFront" label={t.idFront} language={language} onImageUpload={handleImageUpload} imagePreview={identityData.idFront} />
+                                            <ImageUploader id="idBack" label={t.idBack} language={language} onImageUpload={handleImageUpload} imagePreview={identityData.idBack} />
                                         </div>
                                         <div className="flex justify-center mt-4">
-                                           <div className="flex flex-col items-center gap-2">
-                                                <span className="text-sm font-medium">{t.selfieId}</span>
-                                                <div 
-                                                  className="w-48 h-32 bg-gray-200 rounded-lg flex items-center justify-center cursor-pointer relative overflow-hidden"
-                                                  onClick={() => document.getElementById('selfieId-input')?.click()}
-                                                >
-                                                    {identityData.selfieId ? (
-                                                        <Image src={identityData.selfieId} alt={t.selfieId} layout="fill" objectFit="cover" />
-                                                    ) : (
-                                                        <div className="flex flex-col items-center text-gray-500">
-                                                          <Upload size={32}/>
-                                                          <span className="text-xs mt-1">{t.upload}</span>
-                                                        </div>
-                                                    )}
-                                                </div>
-                                                 <input
-                                                    type="file"
-                                                    id="selfieId-input"
-                                                    name="selfieId"
-                                                    accept="image/*"
-                                                    className="hidden"
-                                                    onChange={(e) => {
-                                                        const file = e.target.files?.[0];
-                                                        if (file) {
-                                                            const reader = new FileReader();
-                                                            reader.onloadend = () => {
-                                                                handleImageUpload('selfieId', reader.result as string)
-                                                            };
-                                                            reader.readAsDataURL(file);
-                                                        }
-                                                    }}
-                                                />
-                                            </div>
+                                            <ImageUploader id="selfieId" label={t.selfieId} language={language} onImageUpload={handleImageUpload} imagePreview={identityData.selfieId} />
                                         </div>
                                         <Button className="w-full" onClick={() => setIsIdentityOpen(false)}>{t.save}</Button>
                                     </CardContent>
@@ -380,46 +484,46 @@ function ApplyContent() {
                                     <CardContent className="p-4 space-y-4">
                                         <div>
                                             <Label htmlFor="company">{t.company}</Label>
-                                            <Input id="company" className="mt-1" />
+                                            <Input id="company" value={company} onChange={handleSanitizedInputChange(setCompany)} className="mt-1" />
                                         </div>
                                         <div>
                                             <Label htmlFor="position">{t.position}</Label>
-                                            <Input id="position" className="mt-1" />
+                                            <Input id="position" value={position} onChange={handleSanitizedInputChange(setPosition)} className="mt-1" />
                                         </div>
                                         <div>
                                             <Label htmlFor="phonenumber">{t.phoneNumber}</Label>
-                                            <Input id="phonenumber" type="tel" className="mt-1" />
+                                            <Input id="phonenumber" type="tel" value={phoneNumber} onChange={handlePhoneInputChange(setPhoneNumber)} className="mt-1" />
                                         </div>
                                         <div>
                                             <Label htmlFor="monthlyincome">{t.monthlyIncome}</Label>
-                                            <Input id="monthlyincome" type="number" className="mt-1" />
+                                            <Input id="monthlyincome" type="text" value={monthlyIncome} onChange={handleNumericInputChange(setMonthlyIncome)} className="mt-1" />
                                         </div>
                                         <div>
                                             <Label htmlFor="monthlyexpense">{t.monthlyExpense}</Label>
-                                            <Input id="monthlyexpense" type="number" className="mt-1" />
+                                            <Input id="monthlyexpense" type="text" value={monthlyExpense} onChange={handleNumericInputChange(setMonthlyExpense)} className="mt-1" />
                                         </div>
                                         <div>
                                             <Label htmlFor="address">{t.address}</Label>
-                                            <Input id="address" className="mt-1" />
+                                            <Input id="address" value={address} onChange={(e) => setAddress(e.target.value)} className="mt-1" />
                                         </div>
                                         <div>
                                             <Label htmlFor="email">{t.emailAddress}</Label>
-                                            <Input id="email" type="email" className="mt-1" />
+                                            <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1" />
                                         </div>
                                         <div className="pt-4">
                                             <h3 className="font-semibold text-blue-700">{t.otherContact}</h3>
                                             <div className="mt-2 space-y-4">
                                                 <div>
                                                     <Label htmlFor="othercontactname">{t.name}</Label>
-                                                    <Input id="othercontactname" className="mt-1" />
+                                                    <Input id="othercontactname" value={otherContactName} onChange={handleSanitizedInputChange(setOtherContactName)} className="mt-1" />
                                                 </div>
                                                 <div>
                                                     <Label htmlFor="othercontactphone">{t.phoneNumber}</Label>
-                                                    <Input id="othercontactphone" type="tel" className="mt-1" />
+                                                    <Input id="othercontactphone" type="tel" value={otherContactPhone} onChange={handlePhoneInputChange(setOtherContactPhone)} className="mt-1" />
                                                 </div>
                                                 <div>
                                                     <Label htmlFor="relationship">{t.relationshipToYou}</Label>
-                                                    <Select>
+                                                    <Select value={relationship} onValueChange={setRelationship}>
                                                         <SelectTrigger id="relationship" className="mt-1">
                                                             <SelectValue placeholder={t.selectRelationship} />
                                                         </SelectTrigger>
@@ -454,11 +558,11 @@ function ApplyContent() {
                                     <CardContent className="p-4 space-y-4">
                                         <div>
                                             <Label htmlFor="bankname">{t.bankWalletName}</Label>
-                                            <Input id="bankname" className="mt-1" />
+                                            <Input id="bankname" value={bankName} onChange={handleSanitizedInputChange(setBankName)} className="mt-1" />
                                         </div>
                                         <div>
                                             <Label htmlFor="accountnumber">{t.accountNumber}</Label>
-                                            <Input id="accountnumber" type="number" className="mt-1" />
+                                            <Input id="accountnumber" type="text" value={accountNumber} onChange={handleNumericInputChange(setAccountNumber)} className="mt-1" />
                                         </div>
                                         <Button className="w-full" onClick={() => setIsBankInfoOpen(false)}>{t.save}</Button>
                                     </CardContent>
@@ -478,7 +582,7 @@ function ApplyContent() {
                             <CollapsibleContent>
                                 <Card className="mt-2">
                                     <CardContent className="p-4 space-y-4">
-                                        <SignatureCanvas language={language} />
+                                        <SignatureCanvas language={language} onSignatureChange={setSignatureData} signatureData={signatureData} />
                                         <Button className="w-full" onClick={() => setIsSignatureOpen(false)}>{t.save}</Button>
                                     </CardContent>
                                 </Card>
@@ -486,7 +590,7 @@ function ApplyContent() {
                         </Collapsible>
                     </div>
 
-                    <Button className="w-full mt-8 bg-slate-600 hover:bg-slate-700 text-lg">
+                    <Button className="w-full mt-8 bg-slate-600 hover:bg-slate-700 text-lg" onClick={handleSubmit}>
                         {t.submitLoan}
                     </Button>
                 </div>
@@ -504,3 +608,5 @@ export default function ApplyPage() {
         </Suspense>
     )
 }
+
+    
