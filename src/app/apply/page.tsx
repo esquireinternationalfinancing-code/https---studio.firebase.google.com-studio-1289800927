@@ -101,7 +101,7 @@ const translations = {
         },
         submission: {
             successTitle: "Success!",
-            successDescription: "Your loan application has been submitted.",
+            successDescription: "Your loan application has been submitted successfully.",
             updateDescription: "Your loan application has been updated successfully.",
             close: "Close",
         },
@@ -754,3 +754,5 @@ export default function ApplyPage() {
         </Suspense>
     )
 }
+
+    
