@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from 'react';
 import { useFormStatus } from 'react-dom';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -22,7 +23,7 @@ const translations = {
     loginText: 'Already have an account? ',
     loginLink: 'Login',
     invalidCode: 'Invalid verification code. Please try again.',
-    signupSuccess: 'Signup successful!',
+    signupSuccess: 'Signup successful! Redirecting to login...',
     invalidPhone: 'Please enter a valid phone number.',
     passwordTooShort: 'Password must be at least 6 characters.',
     passwordsDoNotMatch: 'Passwords do not match.',
@@ -37,7 +38,7 @@ const translations = {
     loginText: 'すでにアカウントをお持ちですか？',
     loginLink: 'ログイン',
     invalidCode: '認証コードが無効です。もう一度お試しください。',
-    signupSuccess: '登録に成功しました！',
+    signupSuccess: '登録に成功しました！ログインページにリダイレクトしています...',
     invalidPhone: '有効な電話番号を入力してください。',
     passwordTooShort: 'パスワードは6文字以上である必要があります。',
     passwordsDoNotMatch: 'パスワードが一致しません。',
@@ -68,6 +69,7 @@ export function SignupForm({ language }: { language: 'en' | 'jp' }) {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [verificationCode, setVerificationCode] = useState('');
   const { toast } = useToast();
+  const router = useRouter();
   const t = translations[language];
 
   useEffect(() => {
@@ -122,8 +124,10 @@ export function SignupForm({ language }: { language: 'en' | 'jp' }) {
       title: 'Success',
       description: t.signupSuccess,
     });
-    console.log('Form submitted successfully!');
-    // Here you would typically redirect the user or perform another action
+    
+    setTimeout(() => {
+      router.push('/');
+    }, 2000);
   };
 
   return (
