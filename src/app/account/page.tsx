@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/accordion"
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
-import { User, FileText, Landmark, LifeBuoy, LogOut, Phone, Fingerprint, Mail, Banknote, Wallet, Calendar } from 'lucide-react';
+import { User, FileText, Landmark, LifeBuoy, LogOut, Phone, BadgeHelp, Mail, Banknote, Wallet, Calendar } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 const translations = {
@@ -139,38 +139,38 @@ export default function AccountPage() {
                 {userAccount && (
                   <div className="border-t pt-4">
                     <div className="flex items-center gap-3">
-                        <User size={20} className="text-gray-500"/>
+                        <User size={20} className="text-blue-500"/>
                         <span>{t.fullName}</span>
                         <span className="font-medium">{userAccount.fullName || t.noData}</span>
                     </div>
                      <div className="flex items-center gap-3">
-                        <Phone size={20} className="text-gray-500"/>
+                        <Phone size={20} className="text-green-500"/>
                         <span>{t.phoneNumber}</span>
                         <span className="font-medium">{userPhone}</span>
                     </div>
                      <div className="flex items-center gap-3">
-                        <Fingerprint size={20} className="text-gray-500"/>
+                        <BadgeHelp size={20} className="text-purple-500"/>
                         <span>{t.idNumber}</span>
                         <span className="font-medium">{userAccount.idNumber || t.noData}</span>
                     </div>
                      <div className="flex items-center gap-3">
-                        <Mail size={20} className="text-gray-500"/>
+                        <Mail size={20} className="text-yellow-500"/>
                         <span>{t.email}</span>
                         <span className="font-medium">{userAccount.email || t.noData}</span>
                     </div>
                     <div className="border-t my-3"></div>
                      <div className="flex items-center gap-3">
-                        <Banknote size={20} className="text-gray-500"/>
+                        <Banknote size={20} className="text-blue-500"/>
                         <span>{t.bankWalletName}</span>
                         <span className="font-medium">{userAccount.bankName || t.noData}</span>
                     </div>
                      <div className="flex items-center gap-3">
-                        <Wallet size={20} className="text-gray-500"/>
+                        <Wallet size={20} className="text-pink-500"/>
                         <span>{t.accountNumber}</span>
                         <span className="font-medium">{userAccount.accountNumber || t.noData}</span>
                     </div>
                      <div className="flex items-center gap-3">
-                        <Calendar size={20} className="text-gray-500"/>
+                        <Calendar size={20} className="text-red-500"/>
                         <span>{t.createdAt}</span>
                         <span className="font-medium">{userAccount.createdAt ? new Date(userAccount.createdAt).toLocaleDateString() : t.noData}</span>
                     </div>
