@@ -61,10 +61,48 @@ const translations = {
   },
 };
 
+const recentWithdrawals = [
+  { phone: '0118***295', amount: '¥880,000', date: '8/25/2025' },
+  { phone: '0113***778', amount: '¥990,000', date: '8/25/2025' },
+  { phone: '0755***987', amount: '¥11,970,000', date: '8/25/2025' },
+  { phone: '0757***229', amount: '¥990,000', date: '8/25/2025' },
+  { phone: '0901***456', amount: '¥2,500,000', date: '8/26/2025' },
+  { phone: '0805***789', amount: '¥5,000,000', date: '8/26/2025' },
+];
+
+
 const LoanApplicationForm = ({ language }: { language: 'en' | 'jp' }) => {
   const [loanPeriod, setLoanPeriod] = useState('6');
   const [loanAmount, setLoanAmount] = useState('');
+  const [visibleWithdrawals, setVisibleWithdrawals] = useState<any[]>([]);
   const t = translations[language];
+
+  useEffect(() => {
+    setVisibleWithdrawals([]); // Reset on language change
+    
+    const timeouts = recentWithdrawals.map((_, index) => {
+      return setTimeout(() => {
+        setVisibleWithdrawals(prev => [...prev, recentWithdrawals[index]]);
+      }, (index + 1) * 1500); // Stagger the appearance
+    });
+
+    const interval = setInterval(() => {
+      setVisibleWithdrawals([]);
+       const loopTimeouts = recentWithdrawals.map((_, index) => {
+        return setTimeout(() => {
+          setVisibleWithdrawals(prev => [...prev, recentWithdrawals[index]]);
+        }, (index + 1) * 1500);
+      });
+      return () => loopTimeouts.forEach(clearTimeout);
+    }, (recentWithdrawals.length + 2) * 1500);
+
+
+    return () => {
+      timeouts.forEach(clearTimeout);
+      clearInterval(interval);
+    };
+  }, [language]);
+
 
   const monthlyPayment = useMemo(() => {
     const amount = parseFloat(loanAmount);
@@ -79,13 +117,6 @@ const LoanApplicationForm = ({ language }: { language: 'en' | 'jp' }) => {
     return monthly.toFixed(0);
   }, [loanAmount, loanPeriod]);
   
-  const recentWithdrawals = [
-    { phone: '0118***295', amount: '¥880,000', date: '8/25/2025' },
-    { phone: '0113***778', amount: '¥990,000', date: '8/25/2025' },
-    { phone: '0755***987', amount: '¥11,970,000', date: '8/25/2025' },
-    { phone: '0757***229', amount: '¥990,000', date: '8/25/2025' },
-  ];
-
   return (
     <div className="w-full max-w-md mx-auto">
       <div className="relative mb-4">
@@ -183,9 +214,14 @@ const LoanApplicationForm = ({ language }: { language: 'en' | 'jp' }) => {
           </CardTitle>
           <p className="text-center text-gray-500">{t.enterLoanDetails}</p>
         </CardHeader>
-        <CardContent className="space-y-3">
-          {recentWithdrawals.map((item, index) => (
-            <div key={index} className="bg-gray-100 rounded-lg p-3">
+        <CardContent className="space-y-3 min-h-[250px]">
+          {visibleWithdrawals.map((item, index) => (
+            <div key={index} 
+                 className="bg-gray-100 rounded-lg p-3 transition-all duration-500 ease-in-out opacity-0 translate-y-4"
+                 style={{
+                   opacity: 1,
+                   transform: 'translateY(0)',
+                 }}>
               <div className="flex items-start gap-3">
                 <CheckCircle className="text-green-500 mt-1" />
                 <div>
