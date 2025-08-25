@@ -2,24 +2,24 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
-import { SavingsAssistant } from '@/components/SavingsAssistant';
+import { LoginForm } from '@/components/LoginForm';
 import { OrigamiBirdIcon } from '@/components/icons/OrigamiBirdIcon';
 import { Button } from '@/components/ui/button';
 import { FallingSakura } from '@/components/FallingSakura';
 
 const translations = {
   en: {
-    title: 'Sakura Savings',
-    subtitle: 'Get culturally-relevant savings tips tailored to your income, expenses, and savings goals.',
+    title: 'Welcome',
+    subtitle: 'Login to your account.',
   },
   jp: {
-    title: 'Sakura Savings',
-    subtitle: 'あなたの収入、支出、貯蓄目標に合わせた、文化的に適切な節約術をご提案します。',
+    title: 'ようこそ',
+    subtitle: 'アカウントにログインしてください。',
   },
 };
 
 export default function Home() {
-  const [language, setLanguage] = useState<'en' | 'jp'>('jp');
+  const [language, setLanguage] = useState<'en' | 'jp'>('en');
 
   return (
     <>
@@ -52,18 +52,15 @@ export default function Home() {
         </div>
 
         <header className="mb-8 flex flex-col items-center text-center">
-          <div className="mb-4 flex items-center gap-4 text-primary">
-            <OrigamiBirdIcon className="h-14 w-14" />
-            <h1 className="font-headline text-6xl font-bold tracking-tight text-foreground">
+           <h1 className="font-headline text-6xl font-bold tracking-tight text-foreground">
               {translations[language].title}
             </h1>
-          </div>
           <p className="max-w-2xl text-lg text-muted-foreground">
             {translations[language].subtitle}
           </p>
         </header>
 
-        <SavingsAssistant language={language} />
+        <LoginForm language={language} />
       </main>
     </>
   );
