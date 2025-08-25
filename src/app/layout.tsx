@@ -11,8 +11,8 @@ const inter = Inter({
 
 
 export const metadata: Metadata = {
-  title: 'Sakura Savings',
-  description: 'Personalized savings tips for a Japanese audience.',
+  title: 'JPLoanEz',
+  description: 'Easy loan application for Japan.',
 };
 
 export default function RootLayout({

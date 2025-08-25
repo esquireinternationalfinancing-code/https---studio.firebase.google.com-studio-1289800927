@@ -1,138 +1,103 @@
+
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { useFormStatus } from 'react-dom';
+import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Phone, Lock, Eye, EyeOff } from 'lucide-react';
-import Link from 'next/link';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Label } from '@/components/ui/label';
-import { useToast } from '@/hooks/use-toast';
+import { Phone, Wallet, Calendar, Home, User, CreditCard } from 'lucide-react';
+import { Header } from '@/components/Header';
+import { Footer } from '@/components/Footer';
 
-const translations = {
-  en: {
-    phoneLabel: 'Phone Number',
-    passwordLabel: 'Password',
-    loginButton: 'Login',
-    signupText: "Don't have an account yet? ",
-    signupLink: 'Sign up',
-    rememberMe: 'Remember me',
-    loginSuccess: 'Login successful! Redirecting...',
-    invalidCredentials: 'Invalid phone number or password.',
-  },
-  jp: {
-    phoneLabel: '電話番号',
-    passwordLabel: 'パスワード',
-    loginButton: 'ログイン',
-    signupText: 'アカウントをお持ちでないですか？ ',
-    signupLink: '登録する',
-    rememberMe: 'ログイン情報を記憶する',
-    loginSuccess: 'ログインに成功しました！リダイレクトしています...',
-    invalidCredentials: '電話番号またはパスワードが無効です。',
-  },
-};
-
-function SubmitButton({ language }: { language: 'en' | 'jp' }) {
-  const { pending } = useFormStatus();
-  return (
-    <Button type="submit" disabled={pending} className="w-full text-lg bg-primary hover:bg-primary/90 text-primary-foreground">
-      {pending ? '...' : translations[language].loginButton}
-    </Button>
-  );
-}
-
-export function LoginForm({ language }: { language: 'en' | 'jp' }) {
-  const [showPassword, setShowPassword] = useState(false);
-  const { toast } = useToast();
-  const router = useRouter();
-  const t = translations[language];
-
-  const handleLogin = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    const phone = formData.get('phone') as string;
-    const password = formData.get('password') as string;
-
-    const existingUsers = JSON.parse(localStorage.getItem('users') || '[]');
-    const user = existingUsers.find((user: any) => user.phone === phone && user.password === password);
-
-    if (user) {
-      localStorage.setItem('loggedInUser', JSON.stringify(user));
-      toast({
-        title: 'Success',
-        description: t.loginSuccess,
-      });
-      router.push('/');
-    } else {
-      toast({
-        title: 'Error',
-        description: t.invalidCredentials,
-        variant: 'destructive',
-      });
-    }
-  };
+const LoanApplicationForm = () => {
+  const [loanPeriod, setLoanPeriod] = useState('6');
 
   return (
-    <div className="w-full max-w-sm">
-      <Card className="shadow-2xl shadow-primary/10 transition-all duration-300 hover:shadow-primary/20 bg-card/60 backdrop-blur-sm">
-        <CardContent className="p-8">
-          <form onSubmit={handleLogin} className="space-y-6">
-            <div className="relative">
-              <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-              <Input
-                id="phone"
-                name="phone"
-                type="tel"
-                placeholder={t.phoneLabel}
-                required
-                className="pl-10"
-              />
+    <div className="w-full max-w-md mx-auto">
+      <div className="relative mb-4">
+        <Image
+          src="https://placehold.co/600x300.png"
+          alt="Family enjoying their new home"
+          data-ai-hint="happy family home"
+          width={600}
+          height={300}
+          className="rounded-lg object-cover"
+        />
+        <div className="absolute inset-0 bg-blue-900/80 rounded-lg p-6 flex flex-col justify-center items-start text-white">
+          <h2 className="text-2xl font-bold">Get ¥500,000 - ¥40,000,000 Loans.</h2>
+          <p className="text-lg mb-4">Only 2% Monthly.</p>
+          <ul className="text-sm space-y-1 mb-4">
+            <li>• Fast approval.</li>
+            <li>• Flexible terms.</li>
+            <li>• High Security and Privacy.</li>
+          </ul>
+          <Button className="bg-yellow-400 text-blue-900 hover:bg-yellow-500">
+            Contact us now
+          </Button>
+        </div>
+      </div>
+
+      <p className="text-center font-semibold text-gray-600 mb-4">
+        Step 1 of 2 — Choose Your Loan
+      </p>
+
+      <Card className="w-full">
+        <CardHeader>
+          <CardTitle className="text-center text-2xl font-bold text-blue-800">Loan Application</CardTitle>
+          <p className="text-center text-gray-500">Select your desired loan amount and period</p>
+        </CardHeader>
+        <CardContent>
+          <form className="space-y-6">
+            <div className="space-y-2">
+              <label htmlFor="phone" className="flex items-center gap-2 font-semibold text-gray-700">
+                <Phone className="text-blue-600" />
+                Phone Number
+              </label>
+              <Input id="phone" type="tel" placeholder="Enter your phone number" />
             </div>
-            <div className="relative">
-              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-              <Input
-                id="password"
-                name="password"
-                type={showPassword ? 'text' : 'password'}
-                placeholder={t.passwordLabel}
-                required
-                className="pl-10 pr-10"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2"
-              >
-                {showPassword ? <EyeOff className="h-5 w-5 text-muted-foreground" /> : <Eye className="h-5 w-5 text-muted-foreground" />}
-              </button>
+            <div className="space-y-2">
+              <label htmlFor="loan-amount" className="flex items-center gap-2 font-semibold text-gray-700">
+                <CreditCard className="text-blue-600" />
+                Loan Amount (¥)
+              </label>
+              <Input id="loan-amount" type="text" placeholder="Enter amount (¥500,000 - ¥40,000,000)" />
             </div>
-            <div className="flex items-center space-x-2">
-              <Checkbox id="remember" />
-              <Label htmlFor="remember" className="text-sm font-medium leading-none cursor-pointer">
-                {t.rememberMe}
-              </Label>
+            <div className="space-y-2">
+               <label className="flex items-center gap-2 font-semibold text-gray-700">
+                <Calendar className="text-blue-600" />
+                Loan Period
+              </label>
+              <div className="grid grid-cols-2 gap-4">
+                {['6', '12', '18', '24'].map((period) => (
+                  <Button
+                    key={period}
+                    type="button"
+                    variant={loanPeriod === period ? 'default' : 'outline'}
+                    onClick={() => setLoanPeriod(period)}
+                    className={loanPeriod === period ? 'bg-blue-600 text-white' : ''}
+                  >
+                    {period} months
+                  </Button>
+                ))}
+              </div>
             </div>
-            <SubmitButton language={language} />
           </form>
-          <p className="mt-6 text-center text-sm">
-            {t.signupText}
-            <Link href="/signup" className="font-semibold text-primary hover:underline">
-              {t.signupLink}
-            </Link>
-          </p>
         </CardContent>
       </Card>
     </div>
   );
-}
+};
+
 
 export default function DashboardPage() {
-    return (
-        <div className="flex min-h-screen flex-col items-center justify-center p-4">
-            <LoginForm language="en" />
-        </div>
-    )
+  return (
+    <div className="flex flex-col min-h-screen bg-gray-100">
+      <Header />
+      <main className="flex-grow p-4">
+        <LoanApplicationForm />
+      </main>
+      <Footer />
+    </div>
+  );
 }

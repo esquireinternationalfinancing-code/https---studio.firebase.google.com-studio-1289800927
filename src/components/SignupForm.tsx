@@ -60,7 +60,7 @@ function generateCode() {
 function SubmitButton({ language }: { language: 'en' | 'jp' }) {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" disabled={pending} className="w-full text-lg bg-primary hover:bg-primary/90 text-primary-foreground">
+    <Button type="submit" disabled={pending} className="w-full text-lg">
       {pending ? '...' : translations[language].signupButton}
     </Button>
   );
@@ -148,7 +148,7 @@ export function SignupForm({ language }: { language: 'en' | 'jp' }) {
 
   return (
     <div className="w-full max-w-sm">
-      <Card className="shadow-2xl shadow-primary/10 transition-all duration-300 hover:shadow-primary/20 bg-card/60 backdrop-blur-sm">
+      <Card>
         <CardContent className="p-8">
           <form onSubmit={handleSignup} className="space-y-6">
             <div className="relative">
@@ -202,7 +202,7 @@ export function SignupForm({ language }: { language: 'en' | 'jp' }) {
               <Label htmlFor="verification-code" className="text-sm font-medium text-muted-foreground">
                 {t.verificationCodeLabel}
               </Label>
-              <Card className="mb-2 bg-card/60 backdrop-blur-sm">
+              <Card>
                 <CardContent className="p-2 pt-2">
                   <p className="text-center text-xl font-bold tracking-widest text-foreground">
                     {verificationCode}

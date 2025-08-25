@@ -39,7 +39,7 @@ const translations = {
 function SubmitButton({ language }: { language: 'en' | 'jp' }) {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" disabled={pending} className="w-full text-lg bg-primary hover:bg-primary/90 text-primary-foreground">
+    <Button type="submit" disabled={pending} className="w-full text-lg">
       {pending ? '...' : translations[language].loginButton}
     </Button>
   );
@@ -92,7 +92,7 @@ export function LoginForm({ language }: { language: 'en' | 'jp' }) {
 
   return (
     <div className="w-full max-w-sm">
-      <Card className="shadow-2xl shadow-primary/10 transition-all duration-300 hover:shadow-primary/20 bg-card/60 backdrop-blur-sm">
+      <Card>
         <CardContent className="p-8">
           <form onSubmit={handleLogin} className="space-y-6">
             <div className="relative">
