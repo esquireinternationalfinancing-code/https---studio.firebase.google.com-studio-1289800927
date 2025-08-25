@@ -71,12 +71,13 @@ export default function AccountPage() {
       const loggedInUser = JSON.parse(loggedInUserStr);
       setUserPhone(loggedInUser.phone);
 
+      const users = JSON.parse(localStorage.getItem('users') || '[]');
+      const currentUser = users.find((u: any) => u.phone === loggedInUser.phone);
+
       const savedApplicationStr = localStorage.getItem(`loanApplication_${loggedInUser.phone}`);
       if(savedApplicationStr) {
-        setUserAccount(JSON.parse(savedApplicationStr));
-      } else {
-        const users = JSON.parse(localStorage.getItem('users') || '[]');
-        const currentUser = users.find((u: any) => u.phone === loggedInUser.phone);
+        setUserAccount({ ...currentUser, ...JSON.parse(savedApplicationStr) });
+      } else if (currentUser) {
         setUserAccount(currentUser);
       }
 
@@ -117,7 +118,7 @@ export default function AccountPage() {
         <div className="w-full max-w-md mx-auto">
           <div className="text-center mb-4">
             <h1 className="text-3xl font-bold text-primary">{t.myAccount}</h1>
-            <p className="text-gray-500">{t.welcomeBack} {userPhone}</p>
+            <p className="text-gray-500">{t.welcomeBack} {userAccount?.fullName || userPhone}</p>
           </div>
 
           <Card className="mb-6 text-center">

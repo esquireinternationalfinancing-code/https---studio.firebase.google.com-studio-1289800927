@@ -45,7 +45,8 @@ const translations = {
 
 export default function WalletPage() {
   const [language, setLanguage] = useState<'en' | 'jp'>('en');
-  const [userName, setUserName] = useState('No Name');
+  const [bankName, setBankName] = useState('No Name');
+  const [accountNumber, setAccountNumber] = useState('');
   const [balance, setBalance] = useState('0');
   const router = useRouter();
   const t = translations[language];
@@ -57,7 +58,8 @@ export default function WalletPage() {
       const savedApplicationStr = localStorage.getItem(`loanApplication_${loggedInUser.phone}`);
       if (savedApplicationStr) {
         const savedApplication = JSON.parse(savedApplicationStr);
-        setUserName(savedApplication.fullName || 'No Name');
+        setBankName(savedApplication.bankName || 'No Name');
+        setAccountNumber(savedApplication.accountNumber || '');
         setBalance(savedApplication.loanAmount || '0');
       }
     }
@@ -91,7 +93,8 @@ export default function WalletPage() {
             <div className="flex justify-between items-start">
               <div>
                 <p className="text-sm uppercase">{t.loanCard}</p>
-                <p className="text-2xl font-bold">{userName}</p>
+                <p className="text-2xl font-bold">{bankName}</p>
+                {accountNumber && <p className="text-lg">{accountNumber}</p>}
               </div>
               <div className="bg-gray-400 text-gray-800 text-xs font-bold px-2 py-1 rounded">
                 {t.silverCard}
