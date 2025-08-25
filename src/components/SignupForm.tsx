@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Phone, Lock, Eye, EyeOff, KeyRound } from 'lucide-react';
 import Link from 'next/link';
@@ -23,6 +23,9 @@ const translations = {
     loginLink: 'Login',
     invalidCode: 'Invalid verification code. Please try again.',
     signupSuccess: 'Signup successful!',
+    invalidPhone: 'Please enter a valid phone number.',
+    passwordTooShort: 'Password must be at least 6 characters.',
+    passwordsDoNotMatch: 'Passwords do not match.',
   },
   jp: {
     phoneLabel: '電話番号',
@@ -35,6 +38,9 @@ const translations = {
     loginLink: 'ログイン',
     invalidCode: '認証コードが無効です。もう一度お試しください。',
     signupSuccess: '登録に成功しました！',
+    invalidPhone: '有効な電話番号を入力してください。',
+    passwordTooShort: 'パスワードは6文字以上である必要があります。',
+    passwordsDoNotMatch: 'パスワードが一致しません。',
   },
 };
 
@@ -71,7 +77,29 @@ export function SignupForm({ language }: { language: 'en' | 'jp' }) {
   const handleSignup = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
+    const phone = formData.get('phone') as string;
+    const password = formData.get('password') as string;
+    const confirmPassword = formData.get('confirm-password') as string;
     const enteredCode = formData.get('verification-code') as string;
+
+    // Phone validation (allows numbers, spaces, and common characters)
+    const phoneRegex = /^[\d\s()+-]+$/;
+    if (!phoneRegex.test(phone)) {
+      toast({ title: 'Error', description: t.invalidPhone, variant: 'destructive' });
+      return;
+    }
+
+    // Password length validation
+    if (password.length < 6) {
+      toast({ title: 'Error', description: t.passwordTooShort, variant: 'destructive' });
+      return;
+    }
+
+    // Password match validation
+    if (password !== confirmPassword) {
+      toast({ title: 'Error', description: t.passwordsDoNotMatch, variant: 'destructive' });
+      return;
+    }
 
     if (enteredCode.toUpperCase() !== verificationCode) {
       toast({
