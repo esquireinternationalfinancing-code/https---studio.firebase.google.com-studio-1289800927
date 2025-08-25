@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -8,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { User, Lock, Eye, EyeOff, KeyRound } from 'lucide-react';
 import Link from 'next/link';
 import { Label } from './ui/label';
+import { useToast } from '@/hooks/use-toast';
 
 const translations = {
   en: {
@@ -19,6 +21,8 @@ const translations = {
     signupButton: 'Sign Up',
     loginText: 'Already have an account? ',
     loginLink: 'Login',
+    invalidCode: 'Invalid verification code. Please try again.',
+    signupSuccess: 'Signup successful!',
   },
   jp: {
     phoneLabel: '電話番号',
@@ -29,6 +33,8 @@ const translations = {
     signupButton: '登録する',
     loginText: 'すでにアカウントをお持ちですか？',
     loginLink: 'ログイン',
+    invalidCode: '認証コードが無効です。もう一度お試しください。',
+    signupSuccess: '登録に成功しました！',
   },
 };
 
@@ -55,17 +61,48 @@ export function SignupForm({ language }: { language: 'en' | 'jp' }) {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [verificationCode, setVerificationCode] = useState('');
+  const { toast } = useToast();
   const t = translations[language];
 
   useEffect(() => {
     setVerificationCode(generateCode());
   }, []);
 
+  const handleSignup = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const enteredCode = formData.get('verification-code') as string;
+
+    if (enteredCode.toUpperCase() !== verificationCode) {
+      toast({
+        title: 'Error',
+        description: t.invalidCode,
+        variant: 'destructive',
+      });
+      // Regenerate code on failure
+      setVerificationCode(generateCode());
+      // Clear the input
+      const codeInput = document.getElementById('verification-code') as HTMLInputElement;
+      if (codeInput) {
+        codeInput.value = '';
+      }
+      return;
+    }
+
+    // Handle successful signup
+    toast({
+      title: 'Success',
+      description: t.signupSuccess,
+    });
+    console.log('Form submitted successfully!');
+    // Here you would typically redirect the user or perform another action
+  };
+
   return (
     <div className="w-full max-w-sm">
       <Card className="shadow-2xl shadow-primary/10 transition-all duration-300 hover:shadow-primary/20 bg-card/60 backdrop-blur-sm">
         <CardContent className="p-8">
-          <form action={() => {}} className="space-y-6">
+          <form onSubmit={handleSignup} className="space-y-6">
             <div className="relative">
               <User className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
               <Input
@@ -133,6 +170,7 @@ export function SignupForm({ language }: { language: 'en' | 'jp' }) {
                   placeholder={t.verificationCodePlaceholder}
                   required
                   className="pl-10"
+                  autoCapitalize="characters"
                 />
               </div>
             </div>
