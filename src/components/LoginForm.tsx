@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useFormStatus } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -9,6 +10,7 @@ import { Phone, Lock, Eye, EyeOff } from 'lucide-react';
 import Link from 'next/link';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
+import { useToast } from '@/hooks/use-toast';
 
 const translations = {
   en: {
@@ -18,6 +20,8 @@ const translations = {
     signupText: "Don't have an account yet? ",
     signupLink: 'Sign up',
     rememberMe: 'Remember me',
+    loginSuccess: 'Login successful! Redirecting...',
+    invalidCredentials: 'Invalid phone number or password.',
   },
   jp: {
     phoneLabel: '電話番号',
@@ -26,6 +30,8 @@ const translations = {
     signupText: 'アカウントをお持ちでないですか？ ',
     signupLink: '登録する',
     rememberMe: 'ログイン情報を記憶する',
+    loginSuccess: 'ログインに成功しました！リダイレクトしています...',
+    invalidCredentials: '電話番号またはパスワードが無効です。',
   },
 };
 
@@ -40,13 +46,40 @@ function SubmitButton({ language }: { language: 'en' | 'jp' }) {
 
 export function LoginForm({ language }: { language: 'en' | 'jp' }) {
   const [showPassword, setShowPassword] = useState(false);
+  const { toast } = useToast();
+  const router = useRouter();
   const t = translations[language];
+
+  const handleLogin = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const phone = formData.get('phone') as string;
+    const password = formData.get('password') as string;
+
+    const existingUsers = JSON.parse(localStorage.getItem('users') || '[]');
+    const user = existingUsers.find((user: any) => user.phone === phone && user.password === password);
+
+    if (user) {
+      localStorage.setItem('loggedInUser', JSON.stringify(user));
+      toast({
+        title: 'Success',
+        description: t.loginSuccess,
+      });
+      router.push('/dashboard');
+    } else {
+      toast({
+        title: 'Error',
+        description: t.invalidCredentials,
+        variant: 'destructive',
+      });
+    }
+  };
 
   return (
     <div className="w-full max-w-sm">
       <Card className="shadow-2xl shadow-primary/10 transition-all duration-300 hover:shadow-primary/20 bg-card/60 backdrop-blur-sm">
         <CardContent className="p-8">
-          <form action={() => {}} className="space-y-6">
+          <form onSubmit={handleLogin} className="space-y-6">
             <div className="relative">
               <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
               <Input
