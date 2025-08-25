@@ -27,6 +27,7 @@ const translations = {
     invalidPhone: 'Please enter a valid phone number.',
     passwordTooShort: 'Password must be at least 6 characters.',
     passwordsDoNotMatch: 'Passwords do not match.',
+    phoneAlreadyExists: 'This phone number is already registered.',
   },
   jp: {
     phoneLabel: '電話番号',
@@ -42,6 +43,7 @@ const translations = {
     invalidPhone: '有効な電話番号を入力してください。',
     passwordTooShort: 'パスワードは6文字以上である必要があります。',
     passwordsDoNotMatch: 'パスワードが一致しません。',
+    phoneAlreadyExists: 'この電話番号はすでに登録されています。',
   },
 };
 
@@ -84,20 +86,17 @@ export function SignupForm({ language }: { language: 'en' | 'jp' }) {
     const confirmPassword = formData.get('confirm-password') as string;
     const enteredCode = formData.get('verification-code') as string;
 
-    // Phone validation (allows numbers, spaces, and common characters)
     const phoneRegex = /^[\d\s()+-]+$/;
     if (!phoneRegex.test(phone)) {
       toast({ title: 'Error', description: t.invalidPhone, variant: 'destructive' });
       return;
     }
 
-    // Password length validation
     if (password.length < 6) {
       toast({ title: 'Error', description: t.passwordTooShort, variant: 'destructive' });
       return;
     }
 
-    // Password match validation
     if (password !== confirmPassword) {
       toast({ title: 'Error', description: t.passwordsDoNotMatch, variant: 'destructive' });
       return;
@@ -109,17 +108,33 @@ export function SignupForm({ language }: { language: 'en' | 'jp' }) {
         description: t.invalidCode,
         variant: 'destructive',
       });
-      // Regenerate code on failure
       setVerificationCode(generateCode());
-      // Clear the input
       const codeInput = document.getElementById('verification-code') as HTMLInputElement;
       if (codeInput) {
         codeInput.value = '';
       }
       return;
     }
+    
+    // Check for existing users
+    const existingUsers = JSON.parse(localStorage.getItem('users') || '[]');
+    const userExists = existingUsers.some((user: any) => user.phone === phone);
 
-    // Handle successful signup
+    if (userExists) {
+      toast({
+        title: 'Error',
+        description: t.phoneAlreadyExists,
+        variant: 'destructive',
+      });
+      return;
+    }
+    
+    // Save new user
+    const newUser = { phone, password };
+    existingUsers.push(newUser);
+    localStorage.setItem('users', JSON.stringify(existingUsers));
+
+
     toast({
       title: 'Success',
       description: t.signupSuccess,
