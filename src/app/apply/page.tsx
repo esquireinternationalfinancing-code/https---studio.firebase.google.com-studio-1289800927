@@ -377,8 +377,6 @@ function ApplyContent() {
                 setRelationship(savedApplication.relationship || '');
                 setBankName(savedApplication.bankName || '');
                 setAccountNumber(savedApplication.accountNumber || '');
-                setSignatureData(savedApplication.signatureData || null);
-                setIdentityData(savedApplication.identityData || { idFront: null, idBack: null, selfieId: null });
                 setIsUpdating(true);
             }
         }
@@ -500,8 +498,9 @@ function ApplyContent() {
                 relationship,
                 bankName,
                 accountNumber,
-                signatureData,
-                identityData,
+                // Do not store image data in local storage
+                // signatureData,
+                // identityData,
             };
 
             localStorage.setItem(`loanApplication_${loggedInUser.phone}`, JSON.stringify(applicationData));
@@ -754,6 +753,3 @@ export default function ApplyPage() {
         </Suspense>
     )
 }
-
-    
-    
