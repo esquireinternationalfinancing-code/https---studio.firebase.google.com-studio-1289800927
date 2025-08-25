@@ -102,12 +102,14 @@ export default function WalletPage() {
           </Card>
 
           <Card className="p-6 rounded-xl shadow-lg">
-            <div className="flex justify-between mb-4">
-              <div className="text-center">
+            <div className="flex justify-around mb-4">
+              <div className="text-center flex flex-col items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-green-500"><rect x="2" y="7" width="20" height="10" rx="2" ry="2"></rect><circle cx="12" cy="12" r="2"></circle><path d="M12 17v2 m-4-5-2-2m8 0 2-2"></path><path d="M12 17v-2"></path><path d="M12 15l3 3m-6 0 3-3"></path></svg>
                 <p className="text-sm text-gray-500">{t.withdrawalAmount}</p>
                 <p className="text-xl font-bold text-primary">¥{Number(balance).toLocaleString()}</p>
               </div>
-              <div className="text-center">
+              <div className="text-center flex flex-col items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-blue-500"><rect x="2" y="7" width="20" height="10" rx="2" ry="2"></rect><circle cx="12" cy="12" r="2"></circle><path d="M2 12h2m16 0h2"></path></svg>
                 <p className="text-sm text-gray-500">{t.currentBalance}</p>
                 <p className="text-xl font-bold text-primary">¥{Number(balance).toLocaleString()}</p>
               </div>
@@ -139,5 +141,3 @@ export default function WalletPage() {
     </div>
   );
 }
-
-    
