@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { SavingsAssistant } from '@/components/SavingsAssistant';
 import { OrigamiBirdIcon } from '@/components/icons/OrigamiBirdIcon';
 import { Button } from '@/components/ui/button';
+import { FallingSakura } from '@/components/FallingSakura';
 
 const translations = {
   en: {
@@ -22,6 +23,7 @@ export default function Home() {
 
   return (
     <>
+      <FallingSakura />
       <div className="pointer-events-none fixed inset-0 z-[-1]">
         <Image
           src="https://placehold.co/1920x1080.png"
