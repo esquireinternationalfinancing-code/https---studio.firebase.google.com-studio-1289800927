@@ -14,8 +14,8 @@ const translations = {
     phoneLabel: 'Phone Number',
     passwordLabel: 'Password',
     confirmPasswordLabel: 'Confirm Password',
-    verificationCodeLabel: 'Verification code',
-    verificationCodePlaceholder: 'Please enter the code provided',
+    verificationCodeLabel: 'Enter Verification Code',
+    verificationCodePlaceholder: 'Enter the code shown above',
     signupButton: 'Sign Up',
     loginText: 'Already have an account? ',
     loginLink: 'Login',
@@ -24,8 +24,8 @@ const translations = {
     phoneLabel: '電話番号',
     passwordLabel: 'パスワード',
     confirmPasswordLabel: 'パスワードを確認する',
-    verificationCodeLabel: '認証コード',
-    verificationCodePlaceholder: '提供されたコードを入力してください',
+    verificationCodeLabel: '認証コードを入力',
+    verificationCodePlaceholder: '上記のコードを入力してください',
     signupButton: '登録する',
     loginText: 'すでにアカウントをお持ちですか？',
     loginLink: 'ログイン',
@@ -99,7 +99,7 @@ export function SignupForm({ language }: { language: 'en' | 'jp' }) {
               </button>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="verification-code" className='text-sm font-medium text-muted-foreground'>
+              <Label htmlFor="verification-code" className='text-sm font-medium'>
                 {t.verificationCodeLabel}
               </Label>
                <div className="relative">
