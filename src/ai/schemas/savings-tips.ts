@@ -7,6 +7,7 @@ export const SavingsTipsInputSchema = z.object({
   income: z.number().describe("The user's monthly income in Yen."),
   expenses: z.number().describe("The user's monthly expenses in Yen."),
   savingsGoal: z.string().describe("The user's savings goal description."),
+  language: z.enum(['en', 'jp']).describe("The user's preferred language."),
 });
 export type SavingsTipsInput = z.infer<typeof SavingsTipsInputSchema>;
 

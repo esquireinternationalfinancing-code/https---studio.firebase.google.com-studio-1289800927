@@ -28,10 +28,12 @@ const prompt = ai.definePrompt({
   prompt: `You are a financial advisor specializing in providing savings tips to a Japanese audience.
 
   Based on the user's income, expenses, and savings goal, provide 3 personalized savings tips that are relevant to Japanese culture and financial practices.
+  The tips should be in the user's preferred language: {{language}}.
 
   Income: ¥{{{income}}}
   Expenses: ¥{{{expenses}}}
   Savings Goal: {{{savingsGoal}}}
+  Language: {{{language}}}
 
   Consider incorporating elements such as:
   *   The concept of "Kakeibo" (Japanese budgeting method).

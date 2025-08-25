@@ -3,12 +3,13 @@
 
 import { z } from 'zod';
 import { japaneseSavingsTips } from '@/ai/flows/savings-tips';
-import { SavingsTipsOutputSchema, type SavingsTipsInput } from '@/ai/schemas/savings-tips';
+import { type SavingsTipsInput, SavingsTipsOutputSchema } from '@/ai/schemas/savings-tips';
 
 const SavingsTipsFormSchema = z.object({
   income: z.coerce.number().min(1, 'Please enter your income.'),
   expenses: z.coerce.number().min(0, 'Please enter your expenses.'),
   savingsGoal: z.string().min(3, 'Please describe your savings goal.'),
+  language: z.enum(['en', 'jp']),
 });
 
 export type SavingsState = {
@@ -16,6 +17,7 @@ export type SavingsState = {
     income?: string[];
     expenses?: string[];
     savingsGoal?: string[];
+    language?: string[];
   };
   serverError?: string;
   tips?: string[];
@@ -29,6 +31,7 @@ export async function getSavingsTips(
     income: formData.get('income'),
     expenses: formData.get('expenses'),
     savingsGoal: formData.get('savingsGoal'),
+    language: formData.get('language'),
   };
 
   const validationResult = SavingsTipsFormSchema.safeParse(rawData);
