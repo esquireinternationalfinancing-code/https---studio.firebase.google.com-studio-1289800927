@@ -78,25 +78,32 @@ const LoanApplicationForm = ({ language }: { language: 'en' | 'jp' }) => {
   const t = translations[language];
 
   useEffect(() => {
-    setVisibleWithdrawals([]); // Reset on language change
-    
-    const timeouts = recentWithdrawals.map((_, index) => {
-      return setTimeout(() => {
-        setVisibleWithdrawals(prev => [...prev, recentWithdrawals[index]]);
-      }, (index + 1) * 1500); // Stagger the appearance
-    });
-
-    const interval = setInterval(() => {
+    let timeouts: NodeJS.Timeout[] = [];
+  
+    const runAnimation = () => {
+      // Clear previous timeouts
+      timeouts.forEach(clearTimeout);
+      timeouts = [];
+      
+      // Reset visible items
       setVisibleWithdrawals([]);
-       const loopTimeouts = recentWithdrawals.map((_, index) => {
-        return setTimeout(() => {
-          setVisibleWithdrawals(prev => [...prev, recentWithdrawals[index]]);
+  
+      // Stagger the appearance of new items
+      recentWithdrawals.forEach((item, index) => {
+        const timeout = setTimeout(() => {
+          setVisibleWithdrawals(prev => [...prev, item]);
         }, (index + 1) * 1500);
+        timeouts.push(timeout);
       });
-      return () => loopTimeouts.forEach(clearTimeout);
-    }, (recentWithdrawals.length + 2) * 1500);
-
-
+    };
+  
+    // Initial animation run
+    runAnimation();
+  
+    // Set up the interval to repeat the animation
+    const interval = setInterval(runAnimation, (recentWithdrawals.length + 1) * 1500 + 1000); // Loop after last item + 1s pause
+  
+    // Cleanup on component unmount or language change
     return () => {
       timeouts.forEach(clearTimeout);
       clearInterval(interval);
@@ -214,14 +221,10 @@ const LoanApplicationForm = ({ language }: { language: 'en' | 'jp' }) => {
           </CardTitle>
           <p className="text-center text-gray-500">{t.enterLoanDetails}</p>
         </CardHeader>
-        <CardContent className="space-y-3 min-h-[250px]">
-          {visibleWithdrawals.map((item, index) => (
-            <div key={index} 
-                 className="bg-gray-100 rounded-lg p-3 transition-all duration-500 ease-in-out opacity-0 translate-y-4"
-                 style={{
-                   opacity: 1,
-                   transform: 'translateY(0)',
-                 }}>
+        <CardContent className="space-y-3 min-h-[250px] overflow-hidden">
+          {recentWithdrawals.map((item, index) => (
+            <div key={`${item.phone}-${index}`} 
+                 className={`bg-gray-100 rounded-lg p-3 transition-all duration-500 ease-in-out ${visibleWithdrawals.includes(item) ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
               <div className="flex items-start gap-3">
                 <CheckCircle className="text-green-500 mt-1" />
                 <div>
