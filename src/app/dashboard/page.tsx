@@ -1,12 +1,12 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Phone, CreditCard, Calendar } from 'lucide-react';
+import { Phone, CreditCard, Calendar, Wallet, CheckCircle, ArrowRight } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 
@@ -27,6 +27,13 @@ const translations = {
     loanPeriod: 'Loan Period',
     months: 'months',
     next: 'Next',
+    estimatedMonthlyPayment: 'Estimated Monthly Payment',
+    applyForLoan: 'Apply for Loan',
+    loanSummary: 'Loan summary',
+    enterLoanDetails: 'Enter your loan details to view the summary',
+    congratulations: 'Congratulations!',
+    justWithdrew: 'just withdrew',
+    successfully: 'Successfully!',
   },
   jp: {
     getLoan: '¥500,000 - ¥40,000,000のローンを取得します。',
@@ -44,12 +51,40 @@ const translations = {
     loanPeriod: 'ローン期間',
     months: 'ヶ月',
     next: '次へ',
+    estimatedMonthlyPayment: '推定月々のお支払い',
+    applyForLoan: 'ローンを申し込む',
+    loanSummary: 'ローン概要',
+    enterLoanDetails: 'ローン詳細を入力して概要を表示します',
+    congratulations: 'おめでとうございます！',
+    justWithdrew: 'が引き出しました',
+    successfully: '成功しました！',
   },
 };
 
 const LoanApplicationForm = ({ language }: { language: 'en' | 'jp' }) => {
   const [loanPeriod, setLoanPeriod] = useState('6');
+  const [loanAmount, setLoanAmount] = useState('');
   const t = translations[language];
+
+  const monthlyPayment = useMemo(() => {
+    const amount = parseFloat(loanAmount);
+    const period = parseInt(loanPeriod);
+    const monthlyRate = 0.02; // 2%
+
+    if (isNaN(amount) || isNaN(period) || amount <= 0 || period <= 0) {
+      return null;
+    }
+
+    const monthly = (amount * monthlyRate) / (1 - Math.pow(1 + monthlyRate, -period));
+    return monthly.toFixed(0);
+  }, [loanAmount, loanPeriod]);
+  
+  const recentWithdrawals = [
+    { phone: '0118***295', amount: '¥880,000', date: '8/25/2025' },
+    { phone: '0113***778', amount: '¥990,000', date: '8/25/2025' },
+    { phone: '0755***987', amount: '¥11,970,000', date: '8/25/2025' },
+    { phone: '0757***229', amount: '¥990,000', date: '8/25/2025' },
+  ];
 
   return (
     <div className="w-full max-w-md mx-auto">
@@ -95,7 +130,13 @@ const LoanApplicationForm = ({ language }: { language: 'en' | 'jp' }) => {
                 <CreditCard className="text-blue-600" />
                 {t.loanAmount}
               </label>
-              <Input id="loan-amount" type="text" placeholder={t.enterLoanAmount} />
+              <Input 
+                id="loan-amount" 
+                type="number" 
+                placeholder={t.enterLoanAmount} 
+                value={loanAmount}
+                onChange={(e) => setLoanAmount(e.target.value)}
+              />
             </div>
             <div className="space-y-2">
                <label className="flex items-center gap-2 font-semibold text-gray-700">
@@ -116,11 +157,47 @@ const LoanApplicationForm = ({ language }: { language: 'en' | 'jp' }) => {
                 ))}
               </div>
             </div>
+             <div className="bg-gray-100 rounded-lg p-4 text-center">
+              <p className="flex items-center justify-center gap-2 font-semibold text-gray-700">
+                <Wallet className="text-blue-600" />
+                {t.estimatedMonthlyPayment}
+              </p>
+              <p className="text-2xl font-bold text-blue-800 mt-2">
+                {monthlyPayment ? `¥${Number(monthlyPayment).toLocaleString()}` : '—'}
+              </p>
+            </div>
           </form>
         </CardContent>
-        <CardFooter>
-          <Button className="w-full">{t.next}</Button>
+        <CardFooter className="flex-col gap-4">
+          <Button className="w-full bg-slate-600 hover:bg-slate-700 text-lg">
+            {t.applyForLoan}
+            <ArrowRight className="ml-2"/>
+          </Button>
         </CardFooter>
+      </Card>
+      
+      <Card className="w-full mt-6">
+        <CardHeader>
+           <CardTitle className="text-center text-xl font-bold text-blue-800 flex items-center justify-center gap-2">
+            <Wallet /> {t.loanSummary}
+          </CardTitle>
+          <p className="text-center text-gray-500">{t.enterLoanDetails}</p>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {recentWithdrawals.map((item, index) => (
+            <div key={index} className="bg-gray-100 rounded-lg p-3">
+              <div className="flex items-start gap-3">
+                <CheckCircle className="text-green-500 mt-1" />
+                <div>
+                  <p className="text-sm text-gray-800">
+                    {t.congratulations} {item.phone} {t.justWithdrew}
+                  </p>
+                  <p className="font-semibold text-blue-800">{item.amount} {t.successfully} {item.date}</p>
+                </div>
+              </div>
+            </div>
+          ))}
+        </CardContent>
       </Card>
     </div>
   );
@@ -132,7 +209,7 @@ export default function DashboardPage() {
   return (
     <div className="flex flex-col min-h-screen bg-gray-100">
       <Header />
-       <div className="absolute top-20 right-4 flex gap-2">
+       <div className="absolute top-20 right-4 flex gap-2 z-10">
           <Button
             variant={language === 'en' ? 'default' : 'outline'}
             size="sm"
