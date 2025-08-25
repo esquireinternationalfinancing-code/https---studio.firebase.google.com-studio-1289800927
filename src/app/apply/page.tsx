@@ -39,6 +39,15 @@ const translations = {
         selfieId: 'Selfie + ID',
         upload: 'Upload Photo',
         save: 'Save',
+        company: 'Company/Business',
+        position: 'Position',
+        phoneNumber: 'Phone Number',
+        monthlyIncome: 'Monthly Income',
+        monthlyExpense: 'Monthly Expense',
+        address: 'Address',
+        emailAddress: 'Email Address',
+        otherContact: 'Other Contact',
+        name: 'Name',
     },
     jp: {
         step: 'ステップ2/2 - 情報を入力してください',
@@ -61,6 +70,15 @@ const translations = {
         selfieId: 'セルフィー+ ID',
         upload: '写真をアップロード',
         save: '保存',
+        company: '会社/事業',
+        position: '役職',
+        phoneNumber: '電話番号',
+        monthlyIncome: '月収',
+        monthlyExpense: '月間経費',
+        address: '住所',
+        emailAddress: 'メールアドレス',
+        otherContact: 'その他の連絡先',
+        name: '名前',
     },
 };
 
@@ -126,6 +144,7 @@ function ApplyContent() {
         selfieId: null,
     });
     const [isIdentityOpen, setIsIdentityOpen] = useState(false);
+    const [isBasicInfoOpen, setIsBasicInfoOpen] = useState(false);
 
     const handleImageUpload = (id: string, src: string | null) => {
         setIdentityData(prev => ({ ...prev, [id]: src }));
@@ -240,9 +259,65 @@ function ApplyContent() {
                             </CollapsibleContent>
                         </Collapsible>
 
-                        <Button variant="outline" className="w-full justify-start p-6 text-lg">
-                            <User className="mr-4 text-blue-600" /> {t.basicInfo}
-                        </Button>
+                        <Collapsible open={isBasicInfoOpen} onOpenChange={setIsBasicInfoOpen}>
+                            <CollapsibleTrigger asChild>
+                                 <Button variant="outline" className="w-full justify-between p-6 text-lg">
+                                    <div className="flex items-center">
+                                      <User className="mr-4 text-blue-600" /> {t.basicInfo}
+                                    </div>
+                                     {isBasicInfoOpen && <X size={20}/>}
+                                </Button>
+                            </CollapsibleTrigger>
+                            <CollapsibleContent>
+                                <Card className="mt-2">
+                                    <CardContent className="p-4 space-y-4">
+                                        <div>
+                                            <Label htmlFor="company">{t.company}</Label>
+                                            <Input id="company" className="mt-1" />
+                                        </div>
+                                        <div>
+                                            <Label htmlFor="position">{t.position}</Label>
+                                            <Input id="position" className="mt-1" />
+                                        </div>
+                                        <div>
+                                            <Label htmlFor="phonenumber">{t.phoneNumber}</Label>
+                                            <Input id="phonenumber" type="tel" className="mt-1" />
+                                        </div>
+                                        <div>
+                                            <Label htmlFor="monthlyincome">{t.monthlyIncome}</Label>
+                                            <Input id="monthlyincome" type="number" className="mt-1" />
+                                        </div>
+                                        <div>
+                                            <Label htmlFor="monthlyexpense">{t.monthlyExpense}</Label>
+                                            <Input id="monthlyexpense" type="number" className="mt-1" />
+                                        </div>
+                                        <div>
+                                            <Label htmlFor="address">{t.address}</Label>
+                                            <Input id="address" className="mt-1" />
+                                        </div>
+                                        <div>
+                                            <Label htmlFor="email">{t.emailAddress}</Label>
+                                            <Input id="email" type="email" className="mt-1" />
+                                        </div>
+                                        <div className="pt-4">
+                                            <h3 className="font-semibold text-blue-700">{t.otherContact}</h3>
+                                            <div className="mt-2 space-y-4">
+                                                <div>
+                                                    <Label htmlFor="othercontactname">{t.name}</Label>
+                                                    <Input id="othercontactname" className="mt-1" />
+                                                </div>
+                                                <div>
+                                                    <Label htmlFor="othercontactphone">{t.phoneNumber}</Label>
+                                                    <Input id="othercontactphone" type="tel" className="mt-1" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <Button className="w-full" onClick={() => setIsBasicInfoOpen(false)}>{t.save}</Button>
+                                    </CardContent>
+                                </Card>
+                            </CollapsibleContent>
+                        </Collapsible>
+
                         <Button variant="outline" className="w-full justify-start p-6 text-lg">
                             <Banknote className="mr-4 text-blue-600" /> {t.bankInfo}
                         </Button>
