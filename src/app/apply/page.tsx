@@ -90,6 +90,11 @@ const translations = {
             signature: 'Signature is required.',
             noSymbols: "field cannot contain symbols.",
         },
+        submission: {
+            successTitle: "Submission Successful",
+            successDescription: "Your loan application has been submitted successfully.",
+            updateDescription: "Your loan application has been updated successfully.",
+        },
     },
     jp: {
         step: 'ステップ2/2 - 情報を入力してください',
@@ -154,6 +159,11 @@ const translations = {
             accountNumber: '口座番号は必須です。',
             signature: '署名は必須です。',
             noSymbols: "フィールドに記号を含めることはできません。",
+        },
+        submission: {
+            successTitle: "提出完了",
+            successDescription: "ローン申請書が正常に提出されました。",
+            updateDescription: "ローン申請書が正常に更新されました。",
         },
     },
 };
@@ -265,7 +275,14 @@ function SignatureCanvas({ language, onSignatureChange, signatureData }: { langu
         if (!ctx) return;
         ctx.strokeStyle = '#000000';
         ctx.lineWidth = 2;
-    }, []);
+        if(signatureData){
+            const image = new window.Image();
+            image.src = signatureData;
+            image.onload = () => {
+                ctx.drawImage(image, 0, 0);
+            }
+        }
+    }, [signatureData]);
 
     return (
         <div className="flex flex-col gap-2">
@@ -292,6 +309,7 @@ function ApplyContent() {
     const router = useRouter();
     const [language, setLanguage] = useState<'en' | 'jp'>('en');
     const { toast } = useToast();
+    const [isUpdating, setIsUpdating] = useState(false);
     
     // State for all form fields
     const [fullName, setFullName] = useState('');
@@ -325,6 +343,34 @@ function ApplyContent() {
     const [isBasicInfoComplete, setIsBasicInfoComplete] = useState(false);
     const [isBankInfoComplete, setIsBankInfoComplete] = useState(false);
     const [isSignatureComplete, setIsSignatureComplete] = useState(false);
+
+    useEffect(() => {
+        const loggedInUserStr = localStorage.getItem('loggedInUser');
+        if (loggedInUserStr) {
+            const loggedInUser = JSON.parse(loggedInUserStr);
+            const savedApplicationStr = localStorage.getItem(`loanApplication_${loggedInUser.phone}`);
+            if (savedApplicationStr) {
+                const savedApplication = JSON.parse(savedApplicationStr);
+                setFullName(savedApplication.fullName || '');
+                setIdNumber(savedApplication.idNumber || '');
+                setCompany(savedApplication.company || '');
+                setPosition(savedApplication.position || '');
+                setPhoneNumber(savedApplication.phoneNumber || '');
+                setMonthlyIncome(savedApplication.monthlyIncome || '');
+                setMonthlyExpense(savedApplication.monthlyExpense || '');
+                setAddress(savedApplication.address || '');
+                setEmail(savedApplication.email || '');
+                setOtherContactName(savedApplication.otherContactName || '');
+                setOtherContactPhone(savedApplication.otherContactPhone || '');
+                setRelationship(savedApplication.relationship || '');
+                setBankName(savedApplication.bankName || '');
+                setAccountNumber(savedApplication.accountNumber || '');
+                setSignatureData(savedApplication.signatureData || null);
+                setIdentityData(savedApplication.identityData || { idFront: null, idBack: null, selfieId: null });
+                setIsUpdating(true);
+            }
+        }
+    }, []);
 
     useEffect(() => {
         const isComplete = !!(fullName && idNumber && identityData.idFront && identityData.idBack && identityData.selfieId);
@@ -417,9 +463,46 @@ function ApplyContent() {
     
     const handleSubmit = () => {
         if (validateForm()) {
-            // Proceed with submission
-            console.log("Form is valid. Submitting...");
-            // You can add your submission logic here.
+            const loggedInUserStr = localStorage.getItem('loggedInUser');
+            if (!loggedInUserStr) {
+                // This should not happen if the user reached this page
+                // but as a safeguard, redirect to login
+                router.push('/');
+                return;
+            }
+            const loggedInUser = JSON.parse(loggedInUserStr);
+
+            const applicationData = {
+                loanAmount,
+                loanPeriod,
+                monthlyPayment,
+                fullName,
+                idNumber,
+                company,
+                position,
+                phoneNumber,
+                monthlyIncome,
+                monthlyExpense,
+                address,
+                email,
+                otherContactName,
+                otherContactPhone,
+                relationship,
+                bankName,
+                accountNumber,
+                signatureData,
+                identityData,
+            };
+
+            localStorage.setItem(`loanApplication_${loggedInUser.phone}`, JSON.stringify(applicationData));
+
+            toast({
+                title: t.submission.successTitle,
+                description: isUpdating ? t.submission.updateDescription : t.submission.successDescription,
+            });
+
+            // Optional: Redirect to a success page or back to dashboard
+            router.push('/dashboard');
         }
     };
 
@@ -645,5 +728,7 @@ export default function ApplyPage() {
         </Suspense>
     )
 }
+
+    
 
     
