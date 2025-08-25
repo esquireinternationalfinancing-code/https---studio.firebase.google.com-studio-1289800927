@@ -11,13 +11,10 @@ import { Footer } from '@/components/Footer';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-  DialogClose,
-} from '@/components/ui/dialog';
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from '@/components/ui/collapsible';
 import { ArrowLeft, User, FileText, Banknote, Edit, Upload, X } from 'lucide-react';
 
 const translations = {
@@ -128,6 +125,7 @@ function ApplyContent() {
         idBack: null,
         selfieId: null,
     });
+    const [isIdentityOpen, setIsIdentityOpen] = useState(false);
 
     const handleImageUpload = (id: string, src: string | null) => {
         setIdentityData(prev => ({ ...prev, [id]: src }));
@@ -177,77 +175,70 @@ function ApplyContent() {
                     </Card>
 
                     <div className="space-y-4">
-                        <Dialog>
-                            <DialogTrigger asChild>
-                                <Button variant="outline" className="w-full justify-start p-6 text-lg">
-                                    <FileText className="mr-4 text-blue-600" /> {t.identity}
+                        <Collapsible open={isIdentityOpen} onOpenChange={setIsIdentityOpen}>
+                            <CollapsibleTrigger asChild>
+                                 <Button variant="outline" className="w-full justify-between p-6 text-lg">
+                                    <div className="flex items-center">
+                                      <FileText className="mr-4 text-blue-600" /> {t.identity}
+                                    </div>
+                                     {isIdentityOpen && <X size={20}/>}
                                 </Button>
-                            </DialogTrigger>
-                            <DialogContent className="sm:max-w-[425px]">
-                                <DialogHeader>
-                                    <DialogTitle className="flex items-center gap-2">
-                                        <FileText className="text-blue-600" />
-                                        {t.identityModalTitle}
-                                    </DialogTitle>
-                                </DialogHeader>
-                                <div className="grid gap-4 py-4">
-                                    <div className="grid grid-cols-4 items-center gap-4">
-                                        <Label htmlFor="fullname" className="text-right col-span-4 text-left">
-                                            {t.fullName}
-                                        </Label>
-                                        <Input id="fullname" className="col-span-4" />
-                                    </div>
-                                    <div className="grid grid-cols-4 items-center gap-4">
-                                        <Label htmlFor="idnumber" className="text-right col-span-4 text-left">
-                                            {t.idNumber}
-                                        </Label>
-                                        <Input id="idnumber" className="col-span-4" />
-                                    </div>
-                                    <div className="flex justify-around mt-4">
-                                        <ImageUploader id="idFront" label={t.idFront} language={language} onImageUpload={handleImageUpload} />
-                                        <ImageUploader id="idBack" label={t.idBack} language={language} onImageUpload={handleImageUpload} />
-                                    </div>
-                                    <div className="flex justify-center mt-4">
-                                       <div className="flex flex-col items-center gap-2">
-                                            <span className="text-sm font-medium">{t.selfieId}</span>
-                                            <div 
-                                              className="w-48 h-32 bg-gray-200 rounded-lg flex items-center justify-center cursor-pointer relative overflow-hidden"
-                                              onClick={() => document.getElementById('selfieId-input')?.click()}
-                                            >
-                                                {identityData.selfieId ? (
-                                                    <Image src={identityData.selfieId} alt={t.selfieId} layout="fill" objectFit="cover" />
-                                                ) : (
-                                                    <div className="flex flex-col items-center text-gray-500">
-                                                      <Upload size={32}/>
-                                                      <span className="text-xs mt-1">{t.upload}</span>
-                                                    </div>
-                                                )}
-                                            </div>
-                                             <input
-                                                type="file"
-                                                id="selfieId-input"
-                                                name="selfieId"
-                                                accept="image/*"
-                                                className="hidden"
-                                                onChange={(e) => {
-                                                    const file = e.target.files?.[0];
-                                                    if (file) {
-                                                        const reader = new FileReader();
-                                                        reader.onloadend = () => {
-                                                            handleImageUpload('selfieId', reader.result as string)
-                                                        };
-                                                        reader.readAsDataURL(file);
-                                                    }
-                                                }}
-                                            />
+                            </CollapsibleTrigger>
+                            <CollapsibleContent>
+                                <Card className="mt-2">
+                                    <CardContent className="p-4 space-y-4">
+                                         <div>
+                                            <Label htmlFor="fullname">{t.fullName}</Label>
+                                            <Input id="fullname" className="mt-1" />
                                         </div>
-                                    </div>
-                                </div>
-                                 <DialogClose asChild>
-                                    <Button type="button">{t.save}</Button>
-                                </DialogClose>
-                            </DialogContent>
-                        </Dialog>
+                                        <div>
+                                            <Label htmlFor="idnumber">{t.idNumber}</Label>
+                                            <Input id="idnumber" className="mt-1" />
+                                        </div>
+                                        <div className="flex justify-around mt-4">
+                                            <ImageUploader id="idFront" label={t.idFront} language={language} onImageUpload={handleImageUpload} />
+                                            <ImageUploader id="idBack" label={t.idBack} language={language} onImageUpload={handleImageUpload} />
+                                        </div>
+                                        <div className="flex justify-center mt-4">
+                                           <div className="flex flex-col items-center gap-2">
+                                                <span className="text-sm font-medium">{t.selfieId}</span>
+                                                <div 
+                                                  className="w-48 h-32 bg-gray-200 rounded-lg flex items-center justify-center cursor-pointer relative overflow-hidden"
+                                                  onClick={() => document.getElementById('selfieId-input')?.click()}
+                                                >
+                                                    {identityData.selfieId ? (
+                                                        <Image src={identityData.selfieId} alt={t.selfieId} layout="fill" objectFit="cover" />
+                                                    ) : (
+                                                        <div className="flex flex-col items-center text-gray-500">
+                                                          <Upload size={32}/>
+                                                          <span className="text-xs mt-1">{t.upload}</span>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                                 <input
+                                                    type="file"
+                                                    id="selfieId-input"
+                                                    name="selfieId"
+                                                    accept="image/*"
+                                                    className="hidden"
+                                                    onChange={(e) => {
+                                                        const file = e.target.files?.[0];
+                                                        if (file) {
+                                                            const reader = new FileReader();
+                                                            reader.onloadend = () => {
+                                                                handleImageUpload('selfieId', reader.result as string)
+                                                            };
+                                                            reader.readAsDataURL(file);
+                                                        }
+                                                    }}
+                                                />
+                                            </div>
+                                        </div>
+                                        <Button className="w-full" onClick={() => setIsIdentityOpen(false)}>{t.save}</Button>
+                                    </CardContent>
+                                </Card>
+                            </CollapsibleContent>
+                        </Collapsible>
 
                         <Button variant="outline" className="w-full justify-start p-6 text-lg">
                             <User className="mr-4 text-blue-600" /> {t.basicInfo}
@@ -278,5 +269,3 @@ export default function ApplyPage() {
         </Suspense>
     )
 }
-
-    
