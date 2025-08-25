@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-import { useFormState, useFormStatus } from 'react-dom';
+import { useEffect, useRef, useActionState } from 'react';
+import { useFormStatus } from 'react-dom';
 import { useToast } from '@/hooks/use-toast';
 import { getSavingsTips, type SavingsState } from '@/app/actions';
 import { Button } from '@/components/ui/button';
@@ -25,8 +25,7 @@ function SubmitButton() {
 
 export function SavingsAssistant() {
   const { toast } = useToast();
-  const [state, formAction] = useFormState(getSavingsTips, initialState);
-  const { pending } = useFormStatus();
+  const [state, formAction, isPending] = useActionState(getSavingsTips, initialState);
   const resultsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -82,7 +81,7 @@ export function SavingsAssistant() {
         </CardContent>
       </Card>
       <div ref={resultsRef}>
-        {pending && (
+        {isPending && (
           <div className="space-y-4">
             <Skeleton className="h-28 w-full" />
             <Skeleton className="h-28 w-full" />
