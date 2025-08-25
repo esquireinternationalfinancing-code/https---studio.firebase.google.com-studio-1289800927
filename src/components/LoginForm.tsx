@@ -1,6 +1,7 @@
+
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useFormStatus } from 'react-dom';
 import { Button } from '@/components/ui/button';
@@ -50,6 +51,20 @@ export function LoginForm({ language }: { language: 'en' | 'jp' }) {
   const router = useRouter();
   const t = translations[language];
 
+  useEffect(() => {
+    const newlyRegisteredUser = localStorage.getItem('newlyRegisteredUser');
+    if (newlyRegisteredUser) {
+      const { phone, password } = JSON.parse(newlyRegisteredUser);
+      const phoneInput = document.getElementById('phone') as HTMLInputElement;
+      const passwordInput = document.getElementById('password') as HTMLInputElement;
+      if (phoneInput && passwordInput) {
+        phoneInput.value = phone;
+        passwordInput.value = password;
+      }
+      localStorage.removeItem('newlyRegisteredUser');
+    }
+  }, []);
+
   const handleLogin = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
@@ -65,7 +80,7 @@ export function LoginForm({ language }: { language: 'en' | 'jp' }) {
         title: 'Success',
         description: t.loginSuccess,
       });
-      router.push('/');
+      router.push('/dashboard');
     } else {
       toast({
         title: 'Error',

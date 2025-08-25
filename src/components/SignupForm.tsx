@@ -133,6 +133,7 @@ export function SignupForm({ language }: { language: 'en' | 'jp' }) {
     const newUser = { phone, password };
     existingUsers.push(newUser);
     localStorage.setItem('users', JSON.stringify(existingUsers));
+    localStorage.setItem('newlyRegisteredUser', JSON.stringify(newUser));
 
 
     toast({
