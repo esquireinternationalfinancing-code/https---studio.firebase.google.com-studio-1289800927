@@ -102,7 +102,7 @@ const translations = {
         submission: {
             successTitle: "Success!",
             successDescription: "Your loan application has been submitted successfully.",
-            updateDescription: "Your loan application has been updated successfully.",
+            updateDescription: "Your loan application has been submited successfully.",
             close: "Close",
         },
     },
@@ -512,7 +512,7 @@ function ApplyContent() {
 
     const handleCloseSuccessModal = () => {
         setShowSuccessModal(false);
-        router.push('/dashboard');
+        router.push('/wallet');
     }
 
     return (
@@ -755,4 +755,5 @@ export default function ApplyPage() {
     )
 }
 
+    
     
