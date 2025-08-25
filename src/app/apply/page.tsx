@@ -2,7 +2,7 @@
 'use client';
 
 import { Suspense, useState, useRef, useEffect } from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -315,8 +315,7 @@ function SignatureCanvas({ language, onSignatureChange, signatureData }: { langu
     );
 }
 
-function ApplyContent() {
-    const searchParams = useSearchParams();
+function ApplyContent({ searchParams }: { searchParams: { [key: string]: string | string[] | undefined } }) {
     const router = useRouter();
     const [language, setLanguage] = useState<'en' | 'jp'>('en');
     const { toast } = useToast();
@@ -406,9 +405,9 @@ function ApplyContent() {
         setIdentityData(prev => ({ ...prev, [id]: src }));
     };
 
-    const loanAmount = searchParams.get('amount') || '0';
-    const loanPeriod = searchParams.get('period') || '0';
-    const monthlyPayment = searchParams.get('payment') || '0';
+    const loanAmount = (searchParams.amount as string) || '0';
+    const loanPeriod = (searchParams.period as string) || '0';
+    const monthlyPayment = (searchParams.payment as string) || '0';
     const t = translations[language];
 
     const handleSanitizedInputChange = (setter: React.Dispatch<React.SetStateAction<string>>, allowSpaces = true) => (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -746,10 +745,14 @@ function ApplyContent() {
 }
 
 
-export default function ApplyPage() {
+export default function ApplyPage({
+  searchParams,
+}: {
+  searchParams: { [key: string]: string | string[] | undefined };
+}) {
     return (
         <Suspense fallback={<div>Loading...</div>}>
-            <ApplyContent />
+            <ApplyContent searchParams={searchParams} />
         </Suspense>
     )
 }

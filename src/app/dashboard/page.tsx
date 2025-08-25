@@ -119,7 +119,9 @@ const LoanApplicationForm = ({ language }: { language: 'en' | 'jp' }) => {
   }, [loanAmount, loanPeriod]);
 
   const handleApply = () => {
-    router.push(`/apply?amount=${loanAmount}&period=${loanPeriod}&payment=${monthlyPayment}`);
+    if (loanAmount && loanPeriod && monthlyPayment) {
+      router.push(`/apply?amount=${loanAmount}&period=${loanPeriod}&payment=${monthlyPayment}`);
+    }
   };
   
   return (
