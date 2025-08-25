@@ -1,14 +1,24 @@
 
 'use client';
 
-import { Suspense } from 'react';
+import { Suspense, useState, useRef } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { useState } from 'react';
+import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
-import { ArrowLeft, User, FileText, Banknote, Edit } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogClose,
+} from '@/components/ui/dialog';
+import { ArrowLeft, User, FileText, Banknote, Edit, Upload, X } from 'lucide-react';
 
 const translations = {
     en: {
@@ -24,6 +34,14 @@ const translations = {
         signature: 'Signature',
         submitLoan: 'Submit Loan',
         months: 'months',
+        identityModalTitle: 'Identity',
+        fullName: 'Full Name',
+        idNumber: 'ID Number',
+        idFront: 'ID (Front)',
+        idBack: 'ID (Back)',
+        selfieId: 'Selfie + ID',
+        upload: 'Upload Photo',
+        save: 'Save',
     },
     jp: {
         step: 'ステップ2/2 - 情報を入力してください',
@@ -38,13 +56,82 @@ const translations = {
         signature: '署名',
         submitLoan: 'ローンを申し込む',
         months: 'ヶ月',
+        identityModalTitle: '身元',
+        fullName: '氏名',
+        idNumber: 'ID番号',
+        idFront: 'ID（表）',
+        idBack: 'ID（裏）',
+        selfieId: 'セルフィー+ ID',
+        upload: '写真をアップロード',
+        save: '保存',
     },
 };
+
+const ImageUploader = ({ label, id, language, onImageUpload }: { label: string; id: string; language: 'en' | 'jp'; onImageUpload: (id: string, src: string | null) => void }) => {
+    const t = translations[language];
+    const [imagePreview, setImagePreview] = useState<string | null>(null);
+    const inputRef = useRef<HTMLInputElement>(null);
+
+    const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                const result = reader.result as string;
+                setImagePreview(result);
+                onImageUpload(id, result);
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+    
+    const triggerFileUpload = () => {
+        inputRef.current?.click();
+    };
+
+    return (
+        <div className="flex flex-col items-center gap-2">
+            <span className="text-sm font-medium">{label}</span>
+            <div 
+              className="w-40 h-24 bg-gray-200 rounded-lg flex items-center justify-center cursor-pointer relative overflow-hidden"
+              onClick={triggerFileUpload}
+            >
+                {imagePreview ? (
+                    <Image src={imagePreview} alt={label} layout="fill" objectFit="cover" />
+                ) : (
+                    <div className="flex flex-col items-center text-gray-500">
+                      <Upload size={24}/>
+                      <span className="text-xs mt-1">{t.upload}</span>
+                    </div>
+                )}
+            </div>
+             <input
+                ref={inputRef}
+                type="file"
+                id={id}
+                name={id}
+                accept="image/*"
+                className="hidden"
+                onChange={handleImageChange}
+            />
+        </div>
+    );
+};
+
 
 function ApplyContent() {
     const searchParams = useSearchParams();
     const router = useRouter();
     const [language, setLanguage] = useState<'en' | 'jp'>('en');
+    const [identityData, setIdentityData] = useState({
+        idFront: null,
+        idBack: null,
+        selfieId: null,
+    });
+
+    const handleImageUpload = (id: string, src: string | null) => {
+        setIdentityData(prev => ({ ...prev, [id]: src }));
+    };
 
     const loanAmount = searchParams.get('amount') || '0';
     const loanPeriod = searchParams.get('period') || '0';
@@ -90,9 +177,78 @@ function ApplyContent() {
                     </Card>
 
                     <div className="space-y-4">
-                        <Button variant="outline" className="w-full justify-start p-6 text-lg">
-                            <FileText className="mr-4 text-blue-600" /> {t.identity}
-                        </Button>
+                        <Dialog>
+                            <DialogTrigger asChild>
+                                <Button variant="outline" className="w-full justify-start p-6 text-lg">
+                                    <FileText className="mr-4 text-blue-600" /> {t.identity}
+                                </Button>
+                            </DialogTrigger>
+                            <DialogContent className="sm:max-w-[425px]">
+                                <DialogHeader>
+                                    <DialogTitle className="flex items-center gap-2">
+                                        <FileText className="text-blue-600" />
+                                        {t.identityModalTitle}
+                                    </DialogTitle>
+                                </DialogHeader>
+                                <div className="grid gap-4 py-4">
+                                    <div className="grid grid-cols-4 items-center gap-4">
+                                        <Label htmlFor="fullname" className="text-right col-span-4 text-left">
+                                            {t.fullName}
+                                        </Label>
+                                        <Input id="fullname" className="col-span-4" />
+                                    </div>
+                                    <div className="grid grid-cols-4 items-center gap-4">
+                                        <Label htmlFor="idnumber" className="text-right col-span-4 text-left">
+                                            {t.idNumber}
+                                        </Label>
+                                        <Input id="idnumber" className="col-span-4" />
+                                    </div>
+                                    <div className="flex justify-around mt-4">
+                                        <ImageUploader id="idFront" label={t.idFront} language={language} onImageUpload={handleImageUpload} />
+                                        <ImageUploader id="idBack" label={t.idBack} language={language} onImageUpload={handleImageUpload} />
+                                    </div>
+                                    <div className="flex justify-center mt-4">
+                                       <div className="flex flex-col items-center gap-2">
+                                            <span className="text-sm font-medium">{t.selfieId}</span>
+                                            <div 
+                                              className="w-48 h-32 bg-gray-200 rounded-lg flex items-center justify-center cursor-pointer relative overflow-hidden"
+                                              onClick={() => document.getElementById('selfieId-input')?.click()}
+                                            >
+                                                {identityData.selfieId ? (
+                                                    <Image src={identityData.selfieId} alt={t.selfieId} layout="fill" objectFit="cover" />
+                                                ) : (
+                                                    <div className="flex flex-col items-center text-gray-500">
+                                                      <Upload size={32}/>
+                                                      <span className="text-xs mt-1">{t.upload}</span>
+                                                    </div>
+                                                )}
+                                            </div>
+                                             <input
+                                                type="file"
+                                                id="selfieId-input"
+                                                name="selfieId"
+                                                accept="image/*"
+                                                className="hidden"
+                                                onChange={(e) => {
+                                                    const file = e.target.files?.[0];
+                                                    if (file) {
+                                                        const reader = new FileReader();
+                                                        reader.onloadend = () => {
+                                                            handleImageUpload('selfieId', reader.result as string)
+                                                        };
+                                                        reader.readAsDataURL(file);
+                                                    }
+                                                }}
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                                 <DialogClose asChild>
+                                    <Button type="button">{t.save}</Button>
+                                </DialogClose>
+                            </DialogContent>
+                        </Dialog>
+
                         <Button variant="outline" className="w-full justify-start p-6 text-lg">
                             <User className="mr-4 text-blue-600" /> {t.basicInfo}
                         </Button>
@@ -122,3 +278,5 @@ export default function ApplyPage() {
         </Suspense>
     )
 }
+
+    
