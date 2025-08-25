@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Phone, Wallet, Calendar, Home, User, CreditCard } from 'lucide-react';
 import { Header } from '@/components/Header';
@@ -37,10 +37,6 @@ const LoanApplicationForm = () => {
           </Button>
         </div>
       </div>
-
-      <p className="text-center font-semibold text-gray-600 mb-4">
-        Step 1 of 2 — Choose Your Loan
-      </p>
 
       <Card className="w-full">
         <CardHeader>
@@ -84,6 +80,9 @@ const LoanApplicationForm = () => {
             </div>
           </form>
         </CardContent>
+        <CardFooter>
+          <Button className="w-full">Next</Button>
+        </CardFooter>
       </Card>
     </div>
   );
@@ -91,10 +90,27 @@ const LoanApplicationForm = () => {
 
 
 export default function DashboardPage() {
+  const [language, setLanguage] = useState<'en' | 'jp'>('en');
   return (
     <div className="flex flex-col min-h-screen bg-gray-100">
       <Header />
-      <main className="flex-grow p-4">
+       <div className="absolute top-20 right-4 flex gap-2">
+          <Button
+            variant={language === 'en' ? 'default' : 'outline'}
+            size="sm"
+            onClick={() => setLanguage('en')}
+          >
+            EN
+          </Button>
+          <Button
+            variant={language === 'jp' ? 'default' : 'outline'}
+            size="sm"
+            onClick={() => setLanguage('jp')}
+          >
+            JP
+          </Button>
+        </div>
+      <main className="flex-grow p-4 pt-16">
         <LoanApplicationForm />
       </main>
       <Footer />
