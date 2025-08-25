@@ -94,7 +94,6 @@ export default function WalletPage() {
               <div>
                 <p className="text-sm uppercase">{t.loanCard}</p>
                 <p className="text-2xl font-bold">{bankName}</p>
-                {accountNumber && <p className="text-lg">{accountNumber}</p>}
               </div>
               <div className="bg-gray-400 text-gray-800 text-xs font-bold px-2 py-1 rounded">
                 {t.silverCard}
