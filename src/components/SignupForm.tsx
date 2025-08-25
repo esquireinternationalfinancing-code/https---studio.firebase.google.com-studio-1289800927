@@ -130,7 +130,7 @@ export function SignupForm({ language }: { language: 'en' | 'jp' }) {
     }
     
     // Save new user
-    const newUser = { phone, password };
+    const newUser = { phone, password, createdAt: new Date().toISOString() };
     existingUsers.push(newUser);
     localStorage.setItem('users', JSON.stringify(existingUsers));
     localStorage.setItem('newlyRegisteredUser', JSON.stringify(newUser));

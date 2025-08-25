@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/accordion"
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
-import { User, FileText, Landmark, LifeBuoy, LogOut } from 'lucide-react';
+import { User, FileText, Landmark, LifeBuoy, LogOut, Phone, Fingerprint, Mail, Banknote, Wallet, Calendar } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 const translations = {
@@ -27,6 +27,14 @@ const translations = {
     supportHelp: 'Support & Help',
     logout: 'Logout',
     logoutSuccess: 'You have been logged out.',
+    fullName: 'Full Name:',
+    phoneNumber: 'Phone Number:',
+    idNumber: 'ID Number:',
+    email: 'Email:',
+    bankWalletName: 'Bank/Wallet Name:',
+    accountNumber: 'Account Number:',
+    createdAt: 'Created At:',
+    noData: 'Not provided',
   },
   jp: {
     myAccount: 'マイアカウント',
@@ -38,12 +46,21 @@ const translations = {
     supportHelp: 'サポートとヘルプ',
     logout: 'ログアウト',
     logoutSuccess: 'ログアウトしました。',
+    fullName: '氏名:',
+    phoneNumber: '電話番号:',
+    idNumber: 'ID番号:',
+    email: 'Eメール:',
+    bankWalletName: '銀行/ウォレット名:',
+    accountNumber: '口座番号:',
+    createdAt: '作成日:',
+    noData: '未提供',
   },
 };
 
 export default function AccountPage() {
   const [language, setLanguage] = useState<'en' | 'jp'>('en');
   const [userPhone, setUserPhone] = useState('');
+  const [userAccount, setUserAccount] = useState<any>(null);
   const router = useRouter();
   const { toast } = useToast();
   const t = translations[language];
@@ -53,6 +70,16 @@ export default function AccountPage() {
     if (loggedInUserStr) {
       const loggedInUser = JSON.parse(loggedInUserStr);
       setUserPhone(loggedInUser.phone);
+
+      const savedApplicationStr = localStorage.getItem(`loanApplication_${loggedInUser.phone}`);
+      if(savedApplicationStr) {
+        setUserAccount(JSON.parse(savedApplicationStr));
+      } else {
+        const users = JSON.parse(localStorage.getItem('users') || '[]');
+        const currentUser = users.find((u: any) => u.phone === loggedInUser.phone);
+        setUserAccount(currentUser);
+      }
+
     } else {
         router.push('/');
     }
@@ -108,8 +135,47 @@ export default function AccountPage() {
                     <span className="font-semibold">{t.profileInformation}</span>
                 </div>
               </AccordionTrigger>
-              <AccordionContent className="p-4 pt-0">
-                Yes. It adheres to the WAI-ARIA design pattern.
+              <AccordionContent className="p-4 pt-0 text-gray-700 space-y-3">
+                {userAccount && (
+                  <div className="border-t pt-4">
+                    <div className="flex items-center gap-3">
+                        <User size={20} className="text-gray-500"/>
+                        <span>{t.fullName}</span>
+                        <span className="font-medium">{userAccount.fullName || t.noData}</span>
+                    </div>
+                     <div className="flex items-center gap-3">
+                        <Phone size={20} className="text-gray-500"/>
+                        <span>{t.phoneNumber}</span>
+                        <span className="font-medium">{userPhone}</span>
+                    </div>
+                     <div className="flex items-center gap-3">
+                        <Fingerprint size={20} className="text-gray-500"/>
+                        <span>{t.idNumber}</span>
+                        <span className="font-medium">{userAccount.idNumber || t.noData}</span>
+                    </div>
+                     <div className="flex items-center gap-3">
+                        <Mail size={20} className="text-gray-500"/>
+                        <span>{t.email}</span>
+                        <span className="font-medium">{userAccount.email || t.noData}</span>
+                    </div>
+                    <div className="border-t my-3"></div>
+                     <div className="flex items-center gap-3">
+                        <Banknote size={20} className="text-gray-500"/>
+                        <span>{t.bankWalletName}</span>
+                        <span className="font-medium">{userAccount.bankName || t.noData}</span>
+                    </div>
+                     <div className="flex items-center gap-3">
+                        <Wallet size={20} className="text-gray-500"/>
+                        <span>{t.accountNumber}</span>
+                        <span className="font-medium">{userAccount.accountNumber || t.noData}</span>
+                    </div>
+                     <div className="flex items-center gap-3">
+                        <Calendar size={20} className="text-gray-500"/>
+                        <span>{t.createdAt}</span>
+                        <span className="font-medium">{userAccount.createdAt ? new Date(userAccount.createdAt).toLocaleDateString() : t.noData}</span>
+                    </div>
+                  </div>
+                )}
               </AccordionContent>
             </AccordionItem>
 
