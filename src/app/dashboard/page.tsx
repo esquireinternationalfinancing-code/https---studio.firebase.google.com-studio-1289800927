@@ -262,7 +262,7 @@ export default function DashboardPage() {
             JP
           </Button>
         </div>
-      <main className="flex-grow p-4 pt-16">
+      <main className="flex-grow p-4 pt-16 pb-20">
         <LoanApplicationForm language={language}/>
       </main>
       <Footer />

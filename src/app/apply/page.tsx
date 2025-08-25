@@ -70,7 +70,7 @@ function ApplyContent() {
                     JP
                 </Button>
             </div>
-            <main className="flex-grow p-4 pt-16">
+            <main className="flex-grow p-4 pt-16 pb-20">
                 <div className="w-full max-w-md mx-auto">
                     <div className="text-center mb-4">
                         <h1 className="text-2xl font-bold text-blue-800">{t.step}</h1>
