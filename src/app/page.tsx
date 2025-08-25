@@ -3,9 +3,8 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import { LoginForm } from '@/components/LoginForm';
-import { OrigamiBirdIcon } from '@/components/icons/OrigamiBirdIcon';
-import { Button } from '@/components/ui/button';
 import { FallingSakura } from '@/components/FallingSakura';
+import { Button } from '@/components/ui/button';
 
 const translations = {
   en: {
