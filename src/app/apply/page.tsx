@@ -22,6 +22,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { ArrowLeft, User, FileText, Banknote, Edit, Upload, X, CheckCircle } from 'lucide-react';
 
@@ -91,9 +100,10 @@ const translations = {
             noSymbols: "field cannot contain symbols.",
         },
         submission: {
-            successTitle: "Submission Successful",
-            successDescription: "Your loan application has been submitted successfully.",
+            successTitle: "Success!",
+            successDescription: "Your loan application has been submitted.",
             updateDescription: "Your loan application has been updated successfully.",
+            close: "Close",
         },
     },
     jp: {
@@ -161,9 +171,10 @@ const translations = {
             noSymbols: "フィールドに記号を含めることはできません。",
         },
         submission: {
-            successTitle: "提出完了",
+            successTitle: "成功！",
             successDescription: "ローン申請書が正常に提出されました。",
             updateDescription: "ローン申請書が正常に更新されました。",
+            close: "閉じる",
         },
     },
 };
@@ -310,6 +321,7 @@ function ApplyContent() {
     const [language, setLanguage] = useState<'en' | 'jp'>('en');
     const { toast } = useToast();
     const [isUpdating, setIsUpdating] = useState(false);
+    const [showSuccessModal, setShowSuccessModal] = useState(false);
     
     // State for all form fields
     const [fullName, setFullName] = useState('');
@@ -465,8 +477,6 @@ function ApplyContent() {
         if (validateForm()) {
             const loggedInUserStr = localStorage.getItem('loggedInUser');
             if (!loggedInUserStr) {
-                // This should not happen if the user reached this page
-                // but as a safeguard, redirect to login
                 router.push('/');
                 return;
             }
@@ -495,16 +505,15 @@ function ApplyContent() {
             };
 
             localStorage.setItem(`loanApplication_${loggedInUser.phone}`, JSON.stringify(applicationData));
-
-            toast({
-                title: t.submission.successTitle,
-                description: isUpdating ? t.submission.updateDescription : t.submission.successDescription,
-            });
-
-            // Optional: Redirect to a success page or back to dashboard
-            router.push('/dashboard');
+            
+            setShowSuccessModal(true);
         }
     };
+
+    const handleCloseSuccessModal = () => {
+        setShowSuccessModal(false);
+        router.push('/dashboard');
+    }
 
     return (
         <div className="flex flex-col min-h-screen bg-gray-100">
@@ -716,6 +725,23 @@ function ApplyContent() {
                 </div>
             </main>
             <Footer />
+            <AlertDialog open={showSuccessModal} onOpenChange={setShowSuccessModal}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                    <AlertDialogTitle className="text-center text-green-600 text-2xl">{t.submission.successTitle}</AlertDialogTitle>
+                    <AlertDialogDescription className="text-center text-lg">
+                        {isUpdating ? t.submission.updateDescription : t.submission.successDescription}
+                    </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <div className="w-full">
+                            <AlertDialogAction onClick={handleCloseSuccessModal} className="w-full bg-green-600 hover:bg-green-700">
+                                {t.submission.close}
+                            </AlertDialogAction>
+                        </div>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </div>
     );
 }
@@ -728,7 +754,3 @@ export default function ApplyPage() {
         </Suspense>
     )
 }
-
-    
-
-    
