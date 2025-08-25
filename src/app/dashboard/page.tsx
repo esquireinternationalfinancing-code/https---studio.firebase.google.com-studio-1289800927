@@ -2,6 +2,7 @@
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -75,20 +76,17 @@ const LoanApplicationForm = ({ language }: { language: 'en' | 'jp' }) => {
   const [loanPeriod, setLoanPeriod] = useState('6');
   const [loanAmount, setLoanAmount] = useState('');
   const [visibleWithdrawals, setVisibleWithdrawals] = useState<any[]>([]);
+  const router = useRouter();
   const t = translations[language];
 
   useEffect(() => {
     let timeouts: NodeJS.Timeout[] = [];
   
     const runAnimation = () => {
-      // Clear previous timeouts
       timeouts.forEach(clearTimeout);
       timeouts = [];
-      
-      // Reset visible items
       setVisibleWithdrawals([]);
   
-      // Stagger the appearance of new items
       recentWithdrawals.forEach((item, index) => {
         const timeout = setTimeout(() => {
           setVisibleWithdrawals(prev => [...prev, item]);
@@ -97,13 +95,9 @@ const LoanApplicationForm = ({ language }: { language: 'en' | 'jp' }) => {
       });
     };
   
-    // Initial animation run
     runAnimation();
+    const interval = setInterval(runAnimation, (recentWithdrawals.length + 1) * 1500 + 1000); 
   
-    // Set up the interval to repeat the animation
-    const interval = setInterval(runAnimation, (recentWithdrawals.length + 1) * 1500 + 1000); // Loop after last item + 1s pause
-  
-    // Cleanup on component unmount or language change
     return () => {
       timeouts.forEach(clearTimeout);
       clearInterval(interval);
@@ -123,6 +117,10 @@ const LoanApplicationForm = ({ language }: { language: 'en' | 'jp' }) => {
     const monthly = (amount * monthlyRate) / (1 - Math.pow(1 + monthlyRate, -period));
     return monthly.toFixed(0);
   }, [loanAmount, loanPeriod]);
+
+  const handleApply = () => {
+    router.push(`/apply?amount=${loanAmount}&period=${loanPeriod}&payment=${monthlyPayment}`);
+  };
   
   return (
     <div className="w-full max-w-md mx-auto">
@@ -207,7 +205,7 @@ const LoanApplicationForm = ({ language }: { language: 'en' | 'jp' }) => {
           </form>
         </CardContent>
         <CardFooter className="flex-col gap-4">
-          <Button className="w-full bg-slate-600 hover:bg-slate-700 text-lg">
+          <Button className="w-full bg-slate-600 hover:bg-slate-700 text-lg" onClick={handleApply}>
             {t.applyForLoan}
             <ArrowRight className="ml-2"/>
           </Button>
