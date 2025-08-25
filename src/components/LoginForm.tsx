@@ -7,6 +7,8 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { User, Lock, Eye, EyeOff } from 'lucide-react';
 import Link from 'next/link';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 
 const translations = {
   en: {
@@ -15,6 +17,7 @@ const translations = {
     loginButton: 'Login',
     signupText: "Don't have an account yet? ",
     signupLink: 'Sign up',
+    rememberMe: 'Remember me',
   },
   jp: {
     phoneLabel: '電話番号',
@@ -22,6 +25,7 @@ const translations = {
     loginButton: 'ログイン',
     signupText: 'アカウントをお持ちでないですか？ ',
     signupLink: '登録する',
+    rememberMe: 'ログイン情報を記憶する',
   },
 };
 
@@ -71,6 +75,12 @@ export function LoginForm({ language }: { language: 'en' | 'jp' }) {
               >
                 {showPassword ? <EyeOff className="h-5 w-5 text-muted-foreground" /> : <Eye className="h-5 w-5 text-muted-foreground" />}
               </button>
+            </div>
+            <div className="flex items-center space-x-2">
+              <Checkbox id="remember" />
+              <Label htmlFor="remember" className="text-sm font-medium leading-none cursor-pointer">
+                {t.rememberMe}
+              </Label>
             </div>
             <SubmitButton language={language} />
           </form>
