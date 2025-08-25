@@ -1,9 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { User, Lock, Eye, EyeOff, KeyRound } from 'lucide-react';
 import Link from 'next/link';
@@ -14,8 +14,8 @@ const translations = {
     phoneLabel: 'Phone Number',
     passwordLabel: 'Password',
     confirmPasswordLabel: 'Confirm Password',
-    verificationCodeLabel: 'Enter Verification Code',
-    verificationCodePlaceholder: 'Enter the code shown above',
+    verificationCodeLabel: 'Your Verification Code',
+    verificationCodePlaceholder: 'Enter the code show above',
     signupButton: 'Sign Up',
     loginText: 'Already have an account? ',
     loginLink: 'Login',
@@ -24,13 +24,23 @@ const translations = {
     phoneLabel: '電話番号',
     passwordLabel: 'パスワード',
     confirmPasswordLabel: 'パスワードを確認する',
-    verificationCodeLabel: '認証コードを入力',
+    verificationCodeLabel: 'あなたの認証コード',
     verificationCodePlaceholder: '上記のコードを入力してください',
     signupButton: '登録する',
     loginText: 'すでにアカウントをお持ちですか？',
     loginLink: 'ログイン',
   },
 };
+
+function generateCode() {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  let code = '';
+  for (let i = 0; i < 4; i++) {
+    code += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return code;
+}
+
 
 function SubmitButton({ language }: { language: 'en' | 'jp' }) {
   const { pending } = useFormStatus();
@@ -44,7 +54,12 @@ function SubmitButton({ language }: { language: 'en' | 'jp' }) {
 export function SignupForm({ language }: { language: 'en' | 'jp' }) {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [verificationCode, setVerificationCode] = useState('');
   const t = translations[language];
+
+  useEffect(() => {
+    setVerificationCode(generateCode());
+  }, []);
 
   return (
     <div className="w-full max-w-sm">
@@ -99,9 +114,16 @@ export function SignupForm({ language }: { language: 'en' | 'jp' }) {
               </button>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="verification-code" className='text-sm font-medium'>
-                {t.verificationCodeLabel}
-              </Label>
+              <Card className="mb-2 bg-card/60 backdrop-blur-sm">
+                <CardHeader className="p-2 pb-0">
+                  <Label className="text-sm font-medium text-muted-foreground">{t.verificationCodeLabel}</Label>
+                </CardHeader>
+                <CardContent className="p-2 pt-1">
+                  <p className="text-center text-xl font-bold tracking-widest text-foreground">
+                    {verificationCode}
+                  </p>
+                </CardContent>
+              </Card>
                <div className="relative">
                 <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                 <Input

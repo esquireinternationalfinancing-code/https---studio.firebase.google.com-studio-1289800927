@@ -5,39 +5,21 @@ import Image from 'next/image';
 import { SignupForm } from '@/components/SignupForm';
 import { FallingSakura } from '@/components/FallingSakura';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Label } from '@/components/ui/label';
 
 const translations = {
   en: {
     title: 'Create an account',
     subtitle: 'Get started with Sakura Savings.',
-    verificationCodeLabel: 'Your Verification Code',
   },
   jp: {
     title: 'アカウントを作成',
     subtitle: 'サクラ貯金を始めましょう。',
-    verificationCodeLabel: 'あなたの認証コード',
   },
 };
 
-function generateCode() {
-  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-  let code = '';
-  for (let i = 0; i < 4; i++) {
-    code += chars.charAt(Math.floor(Math.random() * chars.length));
-  }
-  return code;
-}
-
 export default function SignupPage() {
   const [language, setLanguage] = useState<'en' | 'jp'>('en');
-  const [verificationCode, setVerificationCode] = useState('');
   const t = translations[language];
-
-  useEffect(() => {
-    setVerificationCode(generateCode());
-  }, []);
 
   return (
     <>
@@ -78,16 +60,6 @@ export default function SignupPage() {
           </p>
         </header>
         <div className="w-full max-w-sm">
-          <Card className="mb-4 bg-card/60 backdrop-blur-sm">
-            <CardHeader className="p-4 pb-0">
-              <Label className="text-sm font-medium text-muted-foreground">{t.verificationCodeLabel}</Label>
-            </CardHeader>
-            <CardContent className="p-4 pt-2">
-              <p className="text-center text-2xl font-bold tracking-widest text-foreground">
-                {verificationCode}
-              </p>
-            </CardContent>
-          </Card>
           <SignupForm language={language} />
         </div>
       </main>
