@@ -65,7 +65,7 @@ export function LoginForm({ language }: { language: 'en' | 'jp' }) {
         title: 'Success',
         description: t.loginSuccess,
       });
-      router.push('/dashboard');
+      router.push('/');
     } else {
       toast({
         title: 'Error',
