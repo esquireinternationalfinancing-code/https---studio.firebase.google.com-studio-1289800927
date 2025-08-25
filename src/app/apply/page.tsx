@@ -15,6 +15,13 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from '@/components/ui/collapsible';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { ArrowLeft, User, FileText, Banknote, Edit, Upload, X } from 'lucide-react';
 
 const translations = {
@@ -48,6 +55,13 @@ const translations = {
         emailAddress: 'Email Address',
         otherContact: 'Other Contact',
         name: 'Name',
+        relationshipToYou: 'Relationship to You',
+        selectRelationship: '-- Select relationship --',
+        partner: 'Partner',
+        parent: 'Parent',
+        friend: 'Friend',
+        relative: 'Relative',
+        sibling: 'Sibling',
     },
     jp: {
         step: 'ステップ2/2 - 情報を入力してください',
@@ -79,6 +93,13 @@ const translations = {
         emailAddress: 'メールアドレス',
         otherContact: 'その他の連絡先',
         name: '名前',
+        relationshipToYou: 'あなたとの関係',
+        selectRelationship: '-- 関係を選択してください --',
+        partner: 'パートナー',
+        parent: '親',
+        friend: '友達',
+        relative: '親戚',
+        sibling: '兄弟姉妹',
     },
 };
 
@@ -309,6 +330,21 @@ function ApplyContent() {
                                                 <div>
                                                     <Label htmlFor="othercontactphone">{t.phoneNumber}</Label>
                                                     <Input id="othercontactphone" type="tel" className="mt-1" />
+                                                </div>
+                                                <div>
+                                                    <Label htmlFor="relationship">{t.relationshipToYou}</Label>
+                                                    <Select>
+                                                        <SelectTrigger id="relationship" className="mt-1">
+                                                            <SelectValue placeholder={t.selectRelationship} />
+                                                        </SelectTrigger>
+                                                        <SelectContent>
+                                                            <SelectItem value="partner">{t.partner}</SelectItem>
+                                                            <SelectItem value="parent">{t.parent}</SelectItem>
+                                                            <SelectItem value="friend">{t.friend}</SelectItem>
+                                                            <SelectItem value="relative">{t.relative}</SelectItem>
+                                                            <SelectItem value="sibling">{t.sibling}</SelectItem>
+                                                        </SelectContent>
+                                                    </Select>
                                                 </div>
                                             </div>
                                         </div>
