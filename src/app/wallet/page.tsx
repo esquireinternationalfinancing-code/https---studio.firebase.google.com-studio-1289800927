@@ -8,7 +8,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
-import { Wallet, Download, X, Clock } from 'lucide-react';
+import { Wallet, Download, X, Clock, Info } from 'lucide-react';
 
 const translations = {
   en: {
@@ -23,7 +23,8 @@ const translations = {
     withdraw: 'Withdraw',
     cancel: 'Cancel',
     loanStatus: 'Loan Status: Pending',
-    loanPendingNotification: 'Notify: Your loan is pending for approval from',
+    loanPendingNotification: 'Notify: Your loan is pending for approval from Finance Department. Please be patient for approval.',
+    securityInfo: 'The security of your fund is guaranteed by The Security System.',
   },
   jp: {
     withdrawWallet: 'ウォレットの引き出し',
@@ -37,7 +38,8 @@ const translations = {
     withdraw: '引き出す',
     cancel: 'キャンセル',
     loanStatus: 'ローン状況：保留中',
-    loanPendingNotification: '通知：あなたのローンは承認待ちです',
+    loanPendingNotification: '通知：あなたのローンは財務部門からの承認待ちです。承認までしばらくお待ちください。',
+    securityInfo: 'あなたの資金のセキュリティは、セキュリティシステムによって保証されています。',
   },
 };
 
@@ -126,12 +128,14 @@ export default function WalletPage() {
             </form>
           </Card>
 
-          <Card className="mt-6 p-4 rounded-xl shadow-lg bg-gray-200">
-            <div className="flex items-center">
-              <Clock className="text-yellow-500 mr-3" size={24} />
-              <div>
-                <p className="font-bold text-gray-800">{t.loanStatus}</p>
-                <p className="text-sm text-gray-600">{t.loanPendingNotification}</p>
+           <Card className="mt-6 p-4 rounded-xl shadow-lg bg-yellow-100 border border-yellow-200">
+            <div className="flex flex-col items-center text-center text-yellow-800">
+              <Clock className="mb-2" size={32} />
+              <p className="font-bold text-lg">{t.loanStatus}</p>
+              <p className="text-sm mt-2">{t.loanPendingNotification}</p>
+              <div className="flex items-center mt-4 text-xs text-gray-600">
+                <Info size={16} className="mr-2" />
+                <span>{t.securityInfo}</span>
               </div>
             </div>
           </Card>
