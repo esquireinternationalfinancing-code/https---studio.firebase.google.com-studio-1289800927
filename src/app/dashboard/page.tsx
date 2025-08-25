@@ -224,7 +224,7 @@ const LoanApplicationForm = ({ language }: { language: 'en' | 'jp' }) => {
         <CardContent className="space-y-3 min-h-[250px] overflow-hidden">
           {recentWithdrawals.map((item, index) => (
             <div key={`${item.phone}-${index}`} 
-                 className={`bg-gray-100 rounded-lg p-3 transition-all duration-500 ease-in-out ${visibleWithdrawals.includes(item) ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
+                 className={`bg-gray-100 rounded-lg p-3 transition-all duration-500 ease-in-out ${visibleWithdrawals.includes(item) ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'}`}>
               <div className="flex items-start gap-3">
                 <CheckCircle className="text-green-500 mt-1" />
                 <div>
