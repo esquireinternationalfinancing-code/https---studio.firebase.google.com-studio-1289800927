@@ -6,12 +6,50 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Phone, Wallet, Calendar, Home, User, CreditCard } from 'lucide-react';
+import { Phone, CreditCard, Calendar } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 
-const LoanApplicationForm = () => {
+const translations = {
+  en: {
+    getLoan: 'Get ¥500,000 - ¥40,000,000 Loans.',
+    monthlyRate: 'Only 2% Monthly.',
+    fastApproval: '• Fast approval.',
+    flexibleTerms: '• Flexible terms.',
+    highSecurity: '• High Security and Privacy.',
+    contactUs: 'Contact us now',
+    loanApplication: 'Loan Application',
+    selectAmountAndPeriod: 'Select your desired loan amount and period',
+    phoneNumber: 'Phone Number',
+    enterPhoneNumber: 'Enter your phone number',
+    loanAmount: 'Loan Amount (¥)',
+    enterLoanAmount: 'Enter amount (¥500,000 - ¥40,000,000)',
+    loanPeriod: 'Loan Period',
+    months: 'months',
+    next: 'Next',
+  },
+  jp: {
+    getLoan: '¥500,000 - ¥40,000,000のローンを取得します。',
+    monthlyRate: '月々わずか2％。',
+    fastApproval: '• 迅速な承認。',
+    flexibleTerms: '• 柔軟な条件。',
+    highSecurity: '• 高いセキュリティとプライバシー。',
+    contactUs: '今すぐお問い合わせください',
+    loanApplication: 'ローン申し込み',
+    selectAmountAndPeriod: 'ご希望のローン金額と期間を選択してください',
+    phoneNumber: '電話番号',
+    enterPhoneNumber: '電話番号を入力してください',
+    loanAmount: 'ローン金額 (円)',
+    enterLoanAmount: '金額を入力してください (¥500,000 - ¥40,000,000)',
+    loanPeriod: 'ローン期間',
+    months: 'ヶ月',
+    next: '次へ',
+  },
+};
+
+const LoanApplicationForm = ({ language }: { language: 'en' | 'jp' }) => {
   const [loanPeriod, setLoanPeriod] = useState('6');
+  const t = translations[language];
 
   return (
     <div className="w-full max-w-md mx-auto">
@@ -25,44 +63,44 @@ const LoanApplicationForm = () => {
           className="rounded-lg object-cover"
         />
         <div className="absolute inset-0 bg-blue-900/80 rounded-lg p-6 flex flex-col justify-center items-start text-white">
-          <h2 className="text-2xl font-bold">Get ¥500,000 - ¥40,000,000 Loans.</h2>
-          <p className="text-lg mb-4">Only 2% Monthly.</p>
+          <h2 className="text-2xl font-bold">{t.getLoan}</h2>
+          <p className="text-lg mb-4">{t.monthlyRate}</p>
           <ul className="text-sm space-y-1 mb-4">
-            <li>• Fast approval.</li>
-            <li>• Flexible terms.</li>
-            <li>• High Security and Privacy.</li>
+            <li>{t.fastApproval}</li>
+            <li>{t.flexibleTerms}</li>
+            <li>{t.highSecurity}</li>
           </ul>
           <Button className="bg-yellow-400 text-blue-900 hover:bg-yellow-500">
-            Contact us now
+            {t.contactUs}
           </Button>
         </div>
       </div>
 
       <Card className="w-full">
         <CardHeader>
-          <CardTitle className="text-center text-2xl font-bold text-blue-800">Loan Application</CardTitle>
-          <p className="text-center text-gray-500">Select your desired loan amount and period</p>
+          <CardTitle className="text-center text-2xl font-bold text-blue-800">{t.loanApplication}</CardTitle>
+          <p className="text-center text-gray-500">{t.selectAmountAndPeriod}</p>
         </CardHeader>
         <CardContent>
           <form className="space-y-6">
             <div className="space-y-2">
               <label htmlFor="phone" className="flex items-center gap-2 font-semibold text-gray-700">
                 <Phone className="text-blue-600" />
-                Phone Number
+                {t.phoneNumber}
               </label>
-              <Input id="phone" type="tel" placeholder="Enter your phone number" />
+              <Input id="phone" type="tel" placeholder={t.enterPhoneNumber} />
             </div>
             <div className="space-y-2">
               <label htmlFor="loan-amount" className="flex items-center gap-2 font-semibold text-gray-700">
                 <CreditCard className="text-blue-600" />
-                Loan Amount (¥)
+                {t.loanAmount}
               </label>
-              <Input id="loan-amount" type="text" placeholder="Enter amount (¥500,000 - ¥40,000,000)" />
+              <Input id="loan-amount" type="text" placeholder={t.enterLoanAmount} />
             </div>
             <div className="space-y-2">
                <label className="flex items-center gap-2 font-semibold text-gray-700">
                 <Calendar className="text-blue-600" />
-                Loan Period
+                {t.loanPeriod}
               </label>
               <div className="grid grid-cols-2 gap-4">
                 {['6', '12', '18', '24'].map((period) => (
@@ -73,7 +111,7 @@ const LoanApplicationForm = () => {
                     onClick={() => setLoanPeriod(period)}
                     className={loanPeriod === period ? 'bg-blue-600 text-white' : ''}
                   >
-                    {period} months
+                    {period} {t.months}
                   </Button>
                 ))}
               </div>
@@ -81,7 +119,7 @@ const LoanApplicationForm = () => {
           </form>
         </CardContent>
         <CardFooter>
-          <Button className="w-full">Next</Button>
+          <Button className="w-full">{t.next}</Button>
         </CardFooter>
       </Card>
     </div>
@@ -111,7 +149,7 @@ export default function DashboardPage() {
           </Button>
         </div>
       <main className="flex-grow p-4 pt-16">
-        <LoanApplicationForm />
+        <LoanApplicationForm language={language}/>
       </main>
       <Footer />
     </div>
