@@ -6,7 +6,7 @@ import { useFormStatus } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { User, Lock, Eye, EyeOff, KeyRound } from 'lucide-react';
+import { Phone, Lock, Eye, EyeOff, KeyRound } from 'lucide-react';
 import Link from 'next/link';
 import { Label } from './ui/label';
 import { useToast } from '@/hooks/use-toast';
@@ -104,7 +104,7 @@ export function SignupForm({ language }: { language: 'en' | 'jp' }) {
         <CardContent className="p-8">
           <form onSubmit={handleSignup} className="space-y-6">
             <div className="relative">
-              <User className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+              <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
               <Input
                 id="phone"
                 name="phone"
