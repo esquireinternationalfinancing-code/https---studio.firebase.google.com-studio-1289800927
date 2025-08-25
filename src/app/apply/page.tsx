@@ -1,7 +1,7 @@
 
 'use client';
 
-import { Suspense, useState, useRef } from 'react';
+import { Suspense, useState, useRef, useEffect } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
@@ -62,6 +62,9 @@ const translations = {
         friend: 'Friend',
         relative: 'Relative',
         sibling: 'Sibling',
+        bankWalletName: 'Bank/Wallet Name',
+        accountNumber: 'Account Number',
+        clearSignature: 'Clear Signature',
     },
     jp: {
         step: 'ステップ2/2 - 情報を入力してください',
@@ -100,6 +103,9 @@ const translations = {
         friend: '友達',
         relative: '親戚',
         sibling: '兄弟姉妹',
+        bankWalletName: '銀行/ウォレット名',
+        accountNumber: '口座番号',
+        clearSignature: '署名をクリア',
     },
 };
 
@@ -155,6 +161,83 @@ const ImageUploader = ({ label, id, language, onImageUpload }: { label: string; 
 };
 
 
+function SignatureCanvas({ language }: { language: 'en' | 'jp' }) {
+    const t = translations[language];
+    const canvasRef = useRef<HTMLCanvasElement>(null);
+    const [isDrawing, setIsDrawing] = useState(false);
+
+    const getPosition = (e: MouseEvent | TouchEvent) => {
+        if (!canvasRef.current) return;
+        const rect = canvasRef.current.getBoundingClientRect();
+        if (e instanceof MouseEvent) {
+            return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+        } else {
+            return { x: e.touches[0].clientX - rect.left, y: e.touches[0].clientY - rect.top };
+        }
+    };
+
+    const startDrawing = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
+        setIsDrawing(true);
+        const pos = getPosition(e.nativeEvent);
+        const ctx = canvasRef.current?.getContext('2d');
+        if (!ctx || !pos) return;
+        ctx.beginPath();
+        ctx.moveTo(pos.x, pos.y);
+    };
+
+    const draw = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
+        if (!isDrawing) return;
+        const pos = getPosition(e.nativeEvent);
+        const ctx = canvasRef.current?.getContext('2d');
+        if (!ctx || !pos) return;
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+    };
+
+    const stopDrawing = () => {
+        const ctx = canvasRef.current?.getContext('2d');
+        if (!ctx) return;
+        ctx.closePath();
+        setIsDrawing(false);
+    };
+    
+    const clearSignature = () => {
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+    };
+
+    useEffect(() => {
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = 2;
+    }, []);
+
+    return (
+        <div className="flex flex-col gap-2">
+            <canvas
+                ref={canvasRef}
+                className="w-full h-48 bg-gray-100 rounded-md border border-gray-300"
+                onMouseDown={startDrawing}
+                onMouseMove={draw}
+                onMouseUp={stopDrawing}
+                onMouseLeave={stopDrawing}
+                onTouchStart={startDrawing}
+                onTouchMove={draw}
+                onTouchEnd={stopDrawing}
+            />
+            <Button variant="link" onClick={clearSignature} className="self-start">
+                {t.clearSignature}
+            </Button>
+        </div>
+    );
+}
+
 function ApplyContent() {
     const searchParams = useSearchParams();
     const router = useRouter();
@@ -166,6 +249,9 @@ function ApplyContent() {
     });
     const [isIdentityOpen, setIsIdentityOpen] = useState(false);
     const [isBasicInfoOpen, setIsBasicInfoOpen] = useState(false);
+    const [isBankInfoOpen, setIsBankInfoOpen] = useState(false);
+    const [isSignatureOpen, setIsSignatureOpen] = useState(false);
+
 
     const handleImageUpload = (id: string, src: string | null) => {
         setIdentityData(prev => ({ ...prev, [id]: src }));
@@ -353,13 +439,51 @@ function ApplyContent() {
                                 </Card>
                             </CollapsibleContent>
                         </Collapsible>
+                        
+                         <Collapsible open={isBankInfoOpen} onOpenChange={setIsBankInfoOpen}>
+                            <CollapsibleTrigger asChild>
+                                <Button variant="outline" className="w-full justify-between p-6 text-lg">
+                                    <div className="flex items-center">
+                                      <Banknote className="mr-4 text-blue-600" /> {t.bankInfo}
+                                    </div>
+                                    {isBankInfoOpen && <X size={20}/>}
+                                </Button>
+                            </CollapsibleTrigger>
+                            <CollapsibleContent>
+                                <Card className="mt-2">
+                                    <CardContent className="p-4 space-y-4">
+                                        <div>
+                                            <Label htmlFor="bankname">{t.bankWalletName}</Label>
+                                            <Input id="bankname" className="mt-1" />
+                                        </div>
+                                        <div>
+                                            <Label htmlFor="accountnumber">{t.accountNumber}</Label>
+                                            <Input id="accountnumber" type="number" className="mt-1" />
+                                        </div>
+                                        <Button className="w-full" onClick={() => setIsBankInfoOpen(false)}>{t.save}</Button>
+                                    </CardContent>
+                                </Card>
+                            </CollapsibleContent>
+                        </Collapsible>
 
-                        <Button variant="outline" className="w-full justify-start p-6 text-lg">
-                            <Banknote className="mr-4 text-blue-600" /> {t.bankInfo}
-                        </Button>
-                        <Button variant="outline" className="w-full justify-start p-6 text-lg">
-                            <Edit className="mr-4 text-blue-600" /> {t.signature}
-                        </Button>
+                        <Collapsible open={isSignatureOpen} onOpenChange={setIsSignatureOpen}>
+                            <CollapsibleTrigger asChild>
+                                 <Button variant="outline" className="w-full justify-between p-6 text-lg">
+                                    <div className="flex items-center">
+                                      <Edit className="mr-4 text-blue-600" /> {t.signature}
+                                    </div>
+                                     {isSignatureOpen && <X size={20}/>}
+                                </Button>
+                            </CollapsibleTrigger>
+                            <CollapsibleContent>
+                                <Card className="mt-2">
+                                    <CardContent className="p-4 space-y-4">
+                                        <SignatureCanvas language={language} />
+                                        <Button className="w-full" onClick={() => setIsSignatureOpen(false)}>{t.save}</Button>
+                                    </CardContent>
+                                </Card>
+                            </CollapsibleContent>
+                        </Collapsible>
                     </div>
 
                     <Button className="w-full mt-8 bg-slate-600 hover:bg-slate-700 text-lg">
